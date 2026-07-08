@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.env
+
+# Local tutor private runtime files
+.secrets/
+certs/
+outputs/audio/
+outputs/sessions/
+outputs/*.json
+outputs/*.md
+
+# Private/local data
+outputs/
+certs/
+models/
+.env
+*.pem
+*.key
+*.crt
+*.wav
+*.mp3
+*.zip
+.venv/
+__pycache__/

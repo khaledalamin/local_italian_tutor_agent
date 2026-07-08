@@ -1,0 +1,66 @@
+name: Repository smoke check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Repository summary
+        shell: pwsh
+        run: |
+          Write-Host "Repository root:"
+          Get-Location
+          Write-Host ""
+          Write-Host "Top-level files:"
+          Get-ChildItem -Force | Select-Object Name, Mode, Length
+
+      - name: Docs-only check
+        shell: pwsh
+        run: |
+          if (!(Test-Path "README.md")) {
+            throw "README.md is missing."
+          }
+          if (!(Test-Path "docs")) {
+            throw "docs/ folder is missing."
+          }
+          Write-Host "README and docs found."
+
+      - name: Detect Python project
+        id: detect
+        shell: pwsh
+        run: |
+          if (Test-Path "pyproject.toml") {
+            "python_project=true" >> $env:GITHUB_OUTPUT
+            Write-Host "Python project detected."
+          } else {
+            "python_project=false" >> $env:GITHUB_OUTPUT
+            Write-Host "No pyproject.toml found. Skipping Python smoke check for now."
+          }
+
+      - name: Install uv
+        if: steps.detect.outputs.python_project == 'true'
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install dependencies
+        if: steps.detect.outputs.python_project == 'true'
+        run: uv sync
+
+      - name: Compile source
+        if: steps.detect.outputs.python_project == 'true'
+        shell: pwsh
+        run: |
+          if (Test-Path ".\src\italian_agents") {
+            uv run python -m compileall .\src\italian_agents
+          } else {
+            throw "pyproject.toml exists but src/italian_agents is missing."
+          }
+
+      - name: Import API
+        if: steps.detect.outputs.python_project == 'true'
+        run: uv run python -c "from italian_agents.api_server import app; print('API import OK')"

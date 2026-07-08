@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Local Tutor</title>
+  <link rel="manifest" href="/app/manifest.json" />
+  <meta name="theme-color" content="#070b16" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Local Tutor" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="/app/apple-touch-icon.png" />
+
+  <style>
+    :root{
+      --bg:#070b16;--bg2:#101827;--card:rgba(255,255,255,.08);--card2:rgba(255,255,255,.13);
+      --border:rgba(255,255,255,.14);--text:#f8fafc;--muted:#a6b0c3;--blue:#38bdf8;
+      --green:#22c55e;--orange:#f59e0b;--red:#ef4444;--violet:#a78bfa;--shadow:0 20px 70px rgba(0,0,0,.36);
+      --bottom:82px;--radius:24px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;color:var(--text);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(circle at top left,rgba(56,189,248,.24),transparent 34%),
+        radial-gradient(circle at top right,rgba(34,197,94,.16),transparent 32%),
+        linear-gradient(135deg,var(--bg),var(--bg2));
+    }
+    .app{width:min(1160px,100%);margin:0 auto;padding:16px 16px calc(var(--bottom) + env(safe-area-inset-bottom))}
+    .hero{
+      background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border:1px solid var(--border);
+      border-radius:30px;padding:20px;box-shadow:var(--shadow);backdrop-filter:blur(18px);margin-bottom:14px;
+    }
+    .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+    h1{margin:0;font-size:clamp(1.55rem,4vw,2.35rem);line-height:1.05;letter-spacing:-.04em}
+    .hero p{margin:9px 0 0;color:var(--muted);line-height:1.45}
+    .status-pill{border:1px solid var(--border);background:rgba(255,255,255,.08);color:#dbeafe;border-radius:999px;padding:8px 11px;font-size:.83rem;white-space:nowrap}
+    .screen{display:none;animation:fade .16s ease}.screen.active{display:block}
+    @keyframes fade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-6{grid-column:span 6}.col-4{grid-column:span 4}
+    .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(18px);overflow:hidden}.panel-pad{padding:16px}
+    .section-title{margin:0 0 10px;font-size:1.02rem;font-weight:900;color:white}.small{color:var(--muted);font-size:.86rem;line-height:1.45}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+    .task-card{border:1px solid var(--border);border-radius:22px;padding:15px;background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.05));min-height:132px;display:grid;align-content:space-between;cursor:pointer;transition:.14s}
+    .task-card:hover{transform:translateY(-2px);background:rgba(255,255,255,.14);border-color:rgba(56,189,248,.35)}
+    .icon{font-size:1.55rem;margin-bottom:10px}.task-title{font-weight:950;font-size:1rem;margin-bottom:6px}
+    .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{border:1px solid var(--border);border-radius:18px;background:rgba(255,255,255,.08);padding:12px;min-height:80px}
+    .metric-label{color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;font-weight:900;margin-bottom:7px}.metric-value{color:white;font-weight:950;line-height:1.25;word-break:break-word}
+    .chat-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+    .chat-box{height:58vh;min-height:470px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+    .message{max-width:88%;padding:13px 15px;border-radius:18px;line-height:1.5;white-space:pre-wrap;border:1px solid var(--border)}
+    .message.user{align-self:flex-end;background:linear-gradient(135deg,rgba(56,189,248,.25),rgba(37,99,235,.20))}
+    .message.assistant{align-self:flex-start;background:rgba(255,255,255,.08)}
+    .role{font-size:.74rem;color:var(--muted);margin-bottom:5px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+    .composer{border-top:1px solid var(--border);padding:13px;background:rgba(255,255,255,.04);display:grid;gap:10px}
+    textarea{width:100%;min-height:76px;max-height:180px;resize:vertical;border:1px solid var(--border);border-radius:18px;outline:none;background:rgba(0,0,0,.22);color:var(--text);padding:13px 14px;font-size:1rem;line-height:1.48}
+    input,select{width:100%;border:1px solid var(--border);border-radius:15px;outline:none;background:rgba(0,0,0,.22);color:var(--text);padding:10px 11px;font-size:.95rem}
+    label{display:grid;gap:6px;color:#dbeafe;font-size:.86rem;font-weight:850}.form-grid{display:grid;gap:12px}.button-row{display:flex;gap:9px;flex-wrap:wrap}
+    button{border:1px solid var(--border);border-radius:15px;padding:11px 13px;color:white;background:rgba(255,255,255,.10);cursor:pointer;font-weight:900;transition:.12s}
+    button:hover{transform:translateY(-1px);background:rgba(255,255,255,.16)}button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+    .primary{background:linear-gradient(135deg,#0ea5e9,#2563eb);border-color:rgba(56,189,248,.52)}.green{background:linear-gradient(135deg,#22c55e,#059669);border-color:rgba(34,197,94,.52)}
+    .orange{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:rgba(245,158,11,.52)}.red{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:rgba(239,68,68,.52)}.violet{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:rgba(167,139,250,.52)}
+    .output-box{border:1px solid var(--border);border-radius:18px;background:rgba(0,0,0,.18);padding:13px;color:#e5e7eb;line-height:1.5;white-space:pre-wrap;max-height:410px;overflow-y:auto;font-size:.93rem}
+    .quiz-card{border:1px solid rgba(56,189,248,.28);background:rgba(56,189,248,.08);border-radius:22px;padding:16px;white-space:pre-wrap;line-height:1.5}
+    .hidden{display:none!important} audio{width:100%;margin-top:4px}
+    .checkbox-line{display:flex;align-items:center;gap:8px;font-weight:850;color:#dbeafe}.checkbox-line input{width:auto;transform:scale(1.15)}
+    .bottom-nav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(720px,calc(100% - 20px));z-index:999;border:1px solid var(--border);border-radius:24px;background:rgba(10,16,30,.88);backdrop-filter:blur(18px);box-shadow:var(--shadow);padding:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+    .nav-btn{border-radius:17px;padding:9px 5px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:.75rem;display:grid;gap:2px;place-items:center}.nav-btn span:first-child{font-size:1.1rem}.nav-btn.active{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.28);color:white}
+
+    .toast{
+      position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-18px);
+      z-index:1200;background:rgba(15,23,42,.94);border:1px solid var(--border);
+      color:white;border-radius:999px;padding:10px 14px;box-shadow:var(--shadow);
+      opacity:0;pointer-events:none;transition:.18s ease;font-weight:900;font-size:.88rem;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .loading-bar{
+      position:fixed;left:0;top:0;height:3px;width:0;background:linear-gradient(90deg,#38bdf8,#22c55e,#a78bfa);
+      z-index:1300;transition:width .2s ease,opacity .2s ease;opacity:0;
+    }
+    .loading-bar.active{width:72%;opacity:1}
+    .loading-bar.done{width:100%;opacity:0}
+    details.advanced{
+      border:1px solid var(--border);border-radius:20px;background:rgba(0,0,0,.13);padding:12px;
+    }
+    details.advanced summary{cursor:pointer;font-weight:950;color:#dbeafe}
+    .hero-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+    .mode-chip{border:1px solid var(--border);border-radius:999px;padding:8px 10px;background:rgba(255,255,255,.08);font-size:.83rem;color:#dbeafe}
+    .progress-line{height:10px;background:rgba(255,255,255,.1);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+    .progress-fill{height:100%;background:linear-gradient(90deg,#38bdf8,#22c55e);width:0}
+    .simple-card-title{font-size:1.2rem;font-weight:950;margin-bottom:8px}
+
+    @media(max-width:980px){.grid,.chat-layout{grid-template-columns:1fr}.col-8,.col-6,.col-4,.col-12{grid-column:span 1}.cards,.metric-grid{grid-template-columns:1fr 1fr}.chat-box{height:54vh;min-height:390px}}
+    @media(max-width:560px){.app{padding:10px 10px calc(var(--bottom) + env(safe-area-inset-bottom))}.hero{padding:16px;border-radius:24px}.status-pill{display:none}.cards,.metric-grid{grid-template-columns:1fr}.message{max-width:94%}.chat-box{height:52vh;min-height:360px;padding:12px}.button-row button{flex:1 1 auto}.nav-btn{font-size:.68rem}}
+  </style>
+</head>
+
+<body>
+  <div id="loadingBar" class="loading-bar"></div>
+  <div id="toast" class="toast">Ready</div>
+  <main class="app">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1 id="pageTitle">Ciao Khaled 👋</h1>
+          <p id="pageSubtitle">Product-hardened local AI coach: self-test, onboarding, profiles, portfolio demo, stable backups, and polished launch.</p>
+          <div class="hero-actions">
+            <span class="mode-chip">⚡ Fast local AI</span>
+            <span class="mode-chip">🔒 Private on laptop</span>
+            <span class="mode-chip">🗄️ Backup ready</span>
+            <span class="mode-chip">🎯 Daily plan</span>
+            <span class="mode-chip">🧩 Smart Session</span>
+            <span class="mode-chip">📚 Knowledge Brain</span>
+            <span class="mode-chip">🧠 Vector search</span>
+            <span class="mode-chip">🖼️ Image trainer</span>
+            <span class="mode-chip">🎙️ Speaking coach</span>
+            <span class="mode-chip">✅ QA self-test</span>
+            <span class="mode-chip">🚀 portfolio-ready</span>
+          </div>
+        </div>
+        <div id="status" class="status-pill">Starting...</div>
+      </div>
+    </section>
+
+    <section id="homeScreen" class="screen active">
+      <div class="grid">
+        <div class="col-12">
+          <div class="cards">
+            <div class="task-card" data-go="chat"><div><div class="icon">💬</div><div class="task-title">Start Italian Lesson</div><div class="small">Conversation, correction, roleplay, and voice in one place.</div></div><button class="primary">Start</button></div>
+            <div class="task-card" data-go="patente"><div><div class="icon">🚗</div><div class="task-title">Practice Patente</div><div class="small">Daily theory, 5-question quiz, or exam simulator.</div></div><button class="green">Practice</button></div>
+            <div class="task-card" data-go="review"><div><div class="icon">🧠</div><div class="task-title">Review Mistakes</div><div class="small"><span id="homeDueText">Load vocabulary and grammar due items.</span></div></div><button class="violet">Review</button></div>
+            <div class="task-card" data-go="settings"><div><div class="icon">⚙️</div><div class="task-title">Settings & Data</div><div class="small">Voice, diagnostics, backups, and developer tools hidden here.</div></div><button class="orange">Manage</button></div>
+          </div>
+        </div>
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Today’s Master Plan</h2>
+          <div class="progress-line"><div id="masterProgressFill" class="progress-fill"></div></div>
+          <div id="masterPlanBox" class="output-box" style="margin-top:12px">Loading plan...</div>
+          <div class="button-row" style="margin-top:12px">
+            <button id="refreshMasterBtn" class="primary">Refresh</button>
+            <button id="regenerateMasterBtn" class="orange">Regenerate</button>
+            <button id="resetMasterBtn" class="red">Reset</button>
+          </div>
+        </div>
+
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">One-Button Smart Session</h2>
+          <div class="small">A guided mixed session: Italian warm-up, vocabulary, grammar, Patente quiz, local material, and final summary.</div>
+          <div class="button-row" style="margin-top:12px">
+            <input id="smartTopicInput" type="text" placeholder="Optional topic, e.g. driving school, coffee, precedence" />
+            <button id="startSmartSessionBtn" class="primary">Start Today’s Smart Session</button>
+            <button id="summarizeSmartSessionBtn" class="green">Finish + Summary</button>
+          </div>
+          <div id="smartSessionBox" class="output-box" style="margin-top:12px">No smart session yet.</div>
+        </div>
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Dashboard</h2>
+          <div id="versionBox" class="small" style="margin-bottom:10px">Loading version...</div>
+          <div class="metric-grid">
+            <div class="metric"><div class="metric-label">Level</div><div id="levelValue" class="metric-value">...</div></div>
+            <div class="metric"><div class="metric-label">Topic</div><div id="topicValue" class="metric-value">...</div></div>
+            <div class="metric"><div class="metric-label">Vocabulary Due</div><div id="dueValue" class="metric-value">...</div></div>
+            <div class="metric"><div class="metric-label">Database</div><div id="databaseValue" class="metric-value">...</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="chatScreen" class="screen">
+      <div class="chat-layout">
+        <section class="panel">
+          <div class="panel-pad" style="border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:10px;align-items:center">
+            <h2 class="section-title" style="margin:0">Italian Chat</h2>
+            <button id="clearBtn">Clear</button>
+          </div>
+          <div id="chatBox" class="chat-box"></div>
+          <div class="composer">
+            <textarea id="messageInput" placeholder="Type here. Ctrl+Enter to send."></textarea>
+            <div class="button-row">
+              <button id="sendBtn" class="primary">Send</button>
+              <button id="dailyBtn" class="green">Daily Coach</button>
+              <button id="weakBtn" class="orange">Weak Point</button>
+              <button id="saveSessionBtn">Save Session</button>
+            </div>
+            <audio id="replyAudio" controls class="hidden"></audio>
+          </div>
+        </section>
+
+        <aside class="panel panel-pad">
+          <h2 class="section-title">Session</h2>
+          <div class="form-grid">
+            <label>Session title<input id="sessionTitle" type="text" placeholder="Example: Morning Italian practice" /></label>
+            <div class="button-row"><button id="newSessionBtn" class="green">New</button><button id="loadSessionsBtn">Refresh</button></div>
+            <label>Saved sessions<select id="sessionSelect"></select></label>
+            <div class="button-row"><button id="loadSessionBtn" class="primary">Load</button><button id="deleteSessionBtn" class="red">Delete</button></div>
+            <div id="sessionStatus" class="small">No session loaded.</div>
+          </div>
+
+          <hr style="border-color:rgba(255,255,255,.14);width:100%;margin:16px 0">
+          <h2 class="section-title">Speaking + Scenario Game</h2>
+          <div class="form-grid">
+            <label>Scenario<select id="scenarioSelect">
+              <option value="cafe">Ordering coffee</option>
+              <option value="train">Buying train tickets</option>
+              <option value="driving_school">Driving school</option>
+              <option value="police_checkpoint">Police checkpoint</option>
+              <option value="job_interview">Job interview</option>
+            </select></label>
+            <div class="button-row">
+              <button id="startScenarioBtn" class="green">Start Scenario</button>
+              <button id="sendScenarioBtn" class="primary">Send to Scenario</button>
+            </div>
+            <div id="scenarioBox" class="output-box">No scenario started.</div>
+            <label>Expected sentence<input id="expectedPronunciation" type="text" placeholder="Devo dare precedenza a destra." /></label>
+            <label>Your transcript<input id="pronunciationTranscript" type="text" placeholder="Paste Whisper transcript here..." /></label>
+            <div class="button-row">
+              <button id="shadowingBtn" class="orange">Shadowing Sentence</button>
+              <button id="checkPronunciationBtn" class="violet">Check Pronunciation</button>
+            </div>
+            <div id="pronunciationBox" class="output-box">No pronunciation check yet.</div>
+          </div>
+
+        </aside>
+      </div>
+    </section>
+
+    <section id="patenteScreen" class="screen">
+      <div class="grid">
+        <div class="col-4 panel panel-pad">
+          <h2 class="section-title">Patente B Coach</h2>
+          <div class="form-grid">
+            <label>Topic<select id="patenteTopic"></select></label>
+            <div class="button-row"><button id="patenteLessonBtn" class="green">Theory Lesson</button><button id="patenteQuizBtn" class="primary">Quiz</button></div>
+          </div>
+        </div>
+        <div class="col-8 panel panel-pad"><h2 class="section-title">Lesson</h2><div id="patenteLessonBox" class="output-box">Choose a topic.</div></div>
+        <div class="col-6 panel panel-pad">
+          <h2 class="section-title">Quiz Vero/Falso</h2>
+          <div id="patenteQuizBox" class="quiz-card">Press Quiz to start.</div>
+          <div class="button-row" style="margin-top:12px"><button id="patenteVeroBtn" class="green" disabled>Vero</button><button id="patenteFalsoBtn" class="red" disabled>Falso</button></div>
+          <div id="patenteAnswerBox" class="output-box" style="margin-top:12px">No answer yet.</div>
+        </div>
+        <div class="col-6 panel panel-pad">
+          <h2 class="section-title">Explain a question</h2>
+          <textarea id="patenteQuestionInput" placeholder="Paste a Patente quiz question here..."></textarea>
+          <button id="patenteExplainBtn" class="primary" style="margin-top:10px">Explain Question</button>
+          <div id="patenteExplainBox" class="output-box" style="margin-top:12px">No explanation yet.</div>
+        </div>
+        <div class="col-12 panel panel-pad"><h2 class="section-title">Patente Progress</h2><div id="patenteProgressBox" class="output-box">Loading...</div></div>
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Patente Exam Simulator</h2>
+          <div class="button-row">
+            <button id="startExamBtn" class="primary">Start 30Q Exam</button>
+            <button id="startMiniExamBtn" class="green">Start Mini Exam</button>
+            <button id="cancelExamBtn" class="red">Cancel Exam</button>
+            <button id="examDashboardBtn">Exam Dashboard</button>
+          </div>
+          <div id="examBox" class="quiz-card" style="margin-top:12px">No active exam.</div>
+          <div class="button-row" style="margin-top:12px">
+            <button id="examVeroBtn" class="green" disabled>Vero</button>
+            <button id="examFalsoBtn" class="red" disabled>Falso</button>
+          </div>
+          <div id="examResultBox" class="output-box" style="margin-top:12px">No exam answer yet.</div>
+        </div>
+
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Road Sign Trainer</h2>
+          <div class="button-row">
+            <button id="roadSignDashboardBtn" class="primary">Road Sign Dashboard</button>
+            <button id="roadSignQuizBtn" class="green">Sign Quiz</button>
+          </div>
+          <div class="grid" style="grid-template-columns:repeat(12,1fr);margin-top:12px">
+            <div class="col-4">
+              <div class="form-grid">
+                <label>Sign name<input id="roadSignName" type="text" placeholder="STOP" /></label>
+                <label>Category<input id="roadSignCategory" type="text" placeholder="precedenza / divieto / pericolo" /></label>
+                <label>Meaning IT<input id="roadSignMeaningIt" type="text" placeholder="Devi fermarti..." /></label>
+                <label>Meaning EN<input id="roadSignMeaningEn" type="text" placeholder="You must stop..." /></label>
+                <label>Driver action<input id="roadSignAction" type="text" placeholder="Fermati e controlla..." /></label>
+                <button id="addRoadSignBtn" class="violet">Add Sign Card</button>
+                <input id="roadSignImageInput" type="file" accept="image/*" />
+                <button id="uploadRoadSignImageBtn" class="primary">Upload Image Sign</button>
+              </div>
+            </div>
+            <div class="col-8">
+              <div id="roadSignBox" class="quiz-card">Press Sign Quiz or Dashboard.</div>
+              <div class="button-row" style="margin-top:12px">
+                <input id="roadSignAnswerInput" type="text" placeholder="Type sign name, e.g. STOP" />
+                <button id="answerRoadSignBtn" class="primary">Answer</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Import Study Material</h2>
+          <div class="small">Import CSV, TXT, MD, JSON, or PDF. CSV works best with columns: question, answer, topic, explanation.</div>
+          <div class="button-row" style="margin-top:12px">
+            <input id="importFileInput" type="file" accept=".csv,.txt,.md,.json,.pdf" />
+            <button id="importMaterialBtn" class="primary">Import File</button>
+            <button id="importSummaryBtn">Import Summary</button>
+            <button id="clearImportsBtn" class="red">Clear Imported</button>
+          </div>
+          <div id="importBox" class="output-box" style="margin-top:12px">No imported material yet.</div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="reviewScreen" class="screen">
+      <div class="grid">
+        <div class="col-4 panel panel-pad">
+          <h2 class="section-title">Vocabulary Review</h2>
+          <div class="form-grid">
+            <div class="button-row"><button id="loadDueBtn" class="primary">Load Due</button><button id="syncMemoryBtn" class="green">Sync Memory</button></div>
+            <label>Word<input id="manualWord" type="text" placeholder="es. precedenza" /></label>
+            <label>Meaning<input id="manualMeaning" type="text" placeholder="priority / right of way" /></label>
+            <button id="addWordBtn" class="violet">Add Card</button>
+            <button id="exportVocabBtn">Export CSV</button>
+          </div>
+        </div>
+        <div class="col-8 panel panel-pad">
+          <h2 class="section-title">Current Card</h2>
+          <div id="reviewCardBox" class="quiz-card">No card loaded.</div>
+          <div class="button-row" style="margin-top:12px"><button id="againBtn" class="red" disabled>Again</button><button id="hardBtn" class="orange" disabled>Hard</button><button id="goodBtn" class="green" disabled>Good</button><button id="easyBtn" class="primary" disabled>Easy</button></div>
+          <div id="reviewStatusBox" class="output-box" style="margin-top:12px">Load due cards first.</div>
+        </div>
+      
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Grammar Review</h2>
+          <div class="grid" style="grid-template-columns:repeat(12,1fr)">
+            <div class="col-4">
+              <div class="form-grid">
+                <div class="button-row">
+                  <button id="loadGrammarBtn" class="primary">Load Grammar Due</button>
+                  <button id="analyzeGrammarBtn" class="green">Analyze Last Message</button>
+                  <button id="grammarPracticeBtn" class="orange">Practice Grammar</button>
+                </div>
+                <label>Wrong sentence<input id="manualWrongSentence" type="text" placeholder="Ieri vado al lavoro" /></label>
+                <label>Corrected sentence<input id="manualCorrectSentence" type="text" placeholder="Ieri sono andato al lavoro" /></label>
+                <label>Category<input id="manualGrammarCategory" type="text" placeholder="passato prossimo" /></label>
+                <button id="addGrammarBtn" class="violet">Add Grammar Mistake</button>
+              </div>
+            </div>
+            <div class="col-8">
+              <div id="grammarCardBox" class="quiz-card">No grammar mistake loaded.</div>
+              <div class="button-row" style="margin-top:12px">
+                <button id="grammarAgainBtn" class="red" disabled>Again</button>
+                <button id="grammarHardBtn" class="orange" disabled>Hard</button>
+                <button id="grammarGoodBtn" class="green" disabled>Good</button>
+                <button id="grammarEasyBtn" class="primary" disabled>Easy</button>
+              </div>
+              <div id="grammarStatusBox" class="output-box" style="margin-top:12px">Load due grammar mistakes first.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section id="progressScreen" class="screen">
+      <div class="grid">
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Progress</h2>
+          <div class="button-row"><button id="refreshProgressBtn" class="primary">Refresh Progress</button><button id="analyticsBtn" class="violet">Analytics Dashboard</button><button id="analyticsReportBtn" class="green">Analytics Report</button><button id="journeyBtn" class="orange">Learning Journey</button><button id="weeklyReportBtn" class="violet">Weekly Report</button><button id="chartsBtn" class="primary">Visual Charts</button></div>
+          <div id="progressBox" class="output-box" style="margin-top:12px">Loading progress...</div>
+        </div>
+        <div class="col-6 panel panel-pad">
+          <h2 class="section-title">Session Report</h2>
+          <button id="reportBtn" class="green">Create Report</button>
+          <div id="reportBox" class="output-box" style="margin-top:12px">No report yet.</div>
+        </div>
+        <div class="col-6 panel panel-pad">
+          <h2 class="section-title">Memory</h2>
+          <div class="button-row"><button id="refreshMemoryBtn">Refresh Memory</button><button id="resetMemoryBtn" class="red">Reset Memory</button></div>
+          <div id="memoryBox" class="output-box" style="margin-top:12px">Loading memory...</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settingsScreen" class="screen">
+      <div class="grid">
+        <div class="col-6 panel panel-pad">
+          <h2 class="section-title">Tutor Settings</h2>
+          <div class="form-grid">
+            <label>Mode<select id="mode"><option value="normal">normal</option><option value="correction">correction</option><option value="roleplay">roleplay</option><option value="recommendation">recommendation</option></select></label>
+            <label>Level<select id="level"><option value="auto">auto</option><option value="A1 beginner">A1 beginner</option><option value="A2 beginner">A2 beginner</option><option value="B1 intermediate">B1 intermediate</option><option value="B2 upper-intermediate">B2 upper-intermediate</option></select></label>
+            <label>Topic<input id="topic" type="text" placeholder="Empty = continue from memory" /></label>
+            <label>Creativity: <span id="temperatureValue">0.22</span><input id="temperature" type="range" min="0" max="1" value="0.22" step="0.01" /></label>
+            <label>Answer length: <span id="maxTokensValue">190</span><input id="maxTokens" type="range" min="100" max="500" value="190" step="10" /></label>
+            <label>Memory interval: <span id="memoryIntervalValue">4</span><input id="memoryInterval" type="range" min="1" max="6" value="4" step="1" /></label>
+            <div class="checkbox-line"><input id="fastMode" type="checkbox" checked /><span>Fast mode</span></div>
+            <div class="checkbox-line"><input id="textFirstMode" type="checkbox" checked /><span>Text-first replies for speed</span></div>
+            <button id="saveSettingsBtn" class="primary">Save Settings</button>
+            <div id="settingsStatus" class="small"></div>
+          </div>
+        </div>
+
+        <div class="col-6 panel panel-pad">
+          <h2 class="section-title">Voice + Diagnostics</h2>
+          <div class="form-grid">
+            <div class="checkbox-line"><input id="voiceEnabled" type="checkbox" checked /><span>Speak reply</span></div>
+            <label>Speech length<select id="voiceLength"><option value="short">short</option><option value="medium">medium</option><option value="long">long</option></select></label>
+            <label>Speech slowness: <span id="slownessValue">1.35</span><input id="slowness" type="range" min="0.95" max="1.60" value="1.35" step="0.05" /></label>
+            <div class="button-row"><button id="recordBtn" class="red">Start Recording</button><button id="sendVoiceBtn" class="primary" disabled>Transcribe + Send</button></div>
+            <div id="recordStatus" class="small">No recording yet.</div>
+            <audio id="recordedAudio" controls class="hidden"></audio>
+            <div class="button-row"><button id="diagnosticsBtn">Diagnostics</button><button id="ollamaTestBtn">Test Ollama</button><button id="piperTestBtn">Test Piper</button></div>
+            <audio id="diagnosticsAudio" controls class="hidden"></audio>
+            <div id="diagnosticsBox" class="output-box">No diagnostics yet.</div>
+          </div>
+        </div>
+
+
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Onboarding + User Profile</h2>
+          <div class="grid" style="grid-template-columns:repeat(12,1fr)">
+            <div class="col-4">
+              <div class="form-grid">
+                <label>Goals<select id="onboardingGoal">
+                  <option value="both">Italian + Patente</option>
+                  <option value="Italian">Italian only</option>
+                  <option value="Patente">Patente only</option>
+                </select></label>
+                <label>Daily minutes<input id="onboardingMinutes" type="number" min="5" max="120" value="15" /></label>
+                <label>Italian level<select id="onboardingLevel">
+                  <option value="auto">auto</option>
+                  <option value="A1">A1</option>
+                  <option value="A2">A2</option>
+                  <option value="B1">B1</option>
+                  <option value="B2">B2</option>
+                </select></label>
+                <div class="checkbox-line"><input id="onboardingEnglish" type="checkbox" checked /><span>English explanations</span></div>
+                <button id="saveOnboardingBtn" class="primary">Save Onboarding</button>
+                <button id="loadOnboardingBtn">Load Plan</button>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="form-grid">
+                <label>Profile name<input id="profileName" type="text" placeholder="Khaled" /></label>
+                <label>Email<input id="profileEmail" type="text" placeholder="optional" /></label>
+                <button id="createProfileBtn" class="green">Create Profile</button>
+                <label>Profiles<select id="profileSelect"></select></label>
+                <button id="switchProfileBtn" class="orange">Switch Profile</button>
+              </div>
+            </div>
+            <div class="col-4">
+              <div id="onboardingBox" class="output-box">No onboarding data loaded.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">Knowledge Brain</h2>
+          <div class="small">Upload your own PDFs, notes, CSVs, or pasted text. The app searches your local material and answers from it.</div>
+          <div class="grid" style="grid-template-columns:repeat(12,1fr);margin-top:12px">
+            <div class="col-4">
+              <div class="form-grid">
+                <input id="knowledgeFileInput" type="file" accept=".pdf,.txt,.md,.csv,.json" />
+                <button id="uploadKnowledgeBtn" class="primary">Upload to Knowledge Brain</button>
+                <label>Title<input id="knowledgeTitle" type="text" placeholder="Manual note title" /></label>
+                <textarea id="knowledgeTextInput" placeholder="Paste notes here..."></textarea>
+                <button id="addKnowledgeTextBtn" class="green">Add Pasted Text</button>
+                <button id="knowledgeSummaryBtn">Knowledge Summary</button>
+                <button id="rebuildVectorBtn" class="orange">Build Vector Index</button>
+                <button id="vectorSummaryBtn">Vector Summary</button>
+                <input id="ocrFileInput" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt,.md" />
+                <button id="ocrExtractBtn" class="violet">OCR / Extract to Knowledge</button>
+                <button id="clearKnowledgeBtn" class="red">Clear Knowledge</button>
+              </div>
+            </div>
+            <div class="col-8">
+              <label>Ask your material<input id="knowledgeQuestionInput" type="text" placeholder="Ask about your Patente or Italian material..." /></label>
+              <div class="button-row" style="margin-top:10px">
+                <button id="searchKnowledgeBtn" class="violet">Search</button>
+                <button id="answerKnowledgeBtn" class="primary">Answer from Material</button>
+                <button id="vectorSearchBtn" class="orange">Vector Search</button>
+                <button id="vectorAnswerBtn" class="green">Vector Answer</button>
+              </div>
+              <div id="knowledgeBox" class="output-box" style="margin-top:12px">No knowledge action yet.</div>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="col-12 panel panel-pad">
+          <h2 class="section-title">QA + Portfolio Center</h2>
+          <div class="button-row">
+            <button id="versionBtn" class="primary">Version</button>
+            <button id="selfTestBtn" class="green">Run Self-Test</button>
+            <button id="errorLogBtn" class="orange">Error Log</button>
+            <button id="clearErrorsBtn" class="red">Clear Errors</button>
+            <button id="portfolioReadmeBtn" class="violet">Create Portfolio README</button>
+            <button id="demoScriptBtn">Create Demo Script</button>
+          </div>
+          <div id="qaBox" class="output-box" style="margin-top:12px">No QA action yet.</div>
+        </div>
+
+        <div class="col-12 panel panel-pad">
+          <details class="advanced">
+          <summary>Data Center — SQLite + Backups</summary>
+          <div style="margin-top:12px">
+          <div class="button-row">
+            <button id="dataHealthBtn" class="primary">Database Health</button>
+            <button id="compactDbBtn">Compact DB</button>
+            <button id="createBackupBtn" class="green">Create Backup</button>
+            <button id="createBackupAudioBtn" class="orange">Backup + Audio</button>
+            <button id="listBackupsBtn">List Backups</button>
+            <button id="exportUserBtn" class="violet">Export User Data</button>
+            <button id="eventsBtn">Recent Events</button><button id="packageInfoBtn" class="violet">Packaging Info</button><button id="migrationStatusBtn">Migration Status</button><button id="migrationRunBtn" class="orange">Run SQLite Migration</button>
+          </div>
+          <div class="form-grid" style="margin-top:12px">
+            <label>Backups<select id="backupSelect"></select></label>
+            <div class="button-row">
+              <button id="restoreBackupBtn" class="red">Restore Outputs Only</button>
+              <button id="downloadBackupBtn" class="primary">Download Backup</button>
+            </div>
+          </div>
+          <div id="dataCenterBox" class="output-box" style="margin-top:12px">No data action yet.</div>
+          </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="homeScreen"><span>🏠</span><span>Home</span></button>
+    <button class="nav-btn" data-screen="chatScreen"><span>💬</span><span>Chat</span></button>
+    <button class="nav-btn" data-screen="patenteScreen"><span>🚗</span><span>Patente</span></button>
+    <button class="nav-btn" data-screen="reviewScreen"><span>🧠</span><span>Review</span></button>
+    <button class="nav-btn" data-screen="progressScreen"><span>📈</span><span>Progress</span></button>
+    <button class="nav-btn" data-screen="settingsScreen"><span>⚙️</span><span>Settings</span></button>
+  </nav>
+
+  <script>
+    const API_BASE = window.location.origin;
+
+    let history = [];
+    let currentSessionId = localStorage.getItem("ITALIAN_TUTOR_CURRENT_SESSION_ID") || "";
+    let currentReplyAudioObjectUrl = null;
+    let currentDiagnosticsAudioObjectUrl = null;
+    let dueCards = [];
+    let currentReviewCard = null;
+    let currentPatenteQuestion = null;
+    let currentGrammarMistake = null;
+    let currentExam = null;
+    let currentExamQuestion = null;
+    let currentSmartSession = null;
+    let completedSmartSteps = [];
+    let currentRoadSignQuiz = null;
+    let currentScenarioSession = null;
+    let loadedScreens = new Set(["homeScreen"]);
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordedBlob = null;
+    let recordedMimeType = "";
+    let recordedExtension = "webm";
+
+    const el = (id) => document.getElementById(id);
+
+    const state = {
+      mode: "normal",
+      level: "auto",
+      topic: "",
+      temperature: 0.22,
+      max_tokens: 190,
+      memory_interval: 4,
+      voice_enabled: true,
+      voice_length: "medium",
+      piper_length_scale: 1.35,
+      fast_mode: true,
+      text_first: true,
+    };
+
+    function setStatus(text){el("status").textContent=text;}
+    function showToast(text){
+      const toast = el("toast");
+      if(!toast) return;
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 1800);
+    }
+    function loadingStart(){
+      const bar = el("loadingBar");
+      if(!bar) return;
+      bar.classList.remove("done");
+      bar.classList.add("active");
+    }
+    function loadingDone(){
+      const bar = el("loadingBar");
+      if(!bar) return;
+      bar.classList.add("done");
+      setTimeout(()=>bar.classList.remove("active","done"), 350);
+    }
+    function markdownToPlain(text){return String(text||"").replace(/### /g,"").replace(/## /g,"").replace(/\*\*/g,"").replace(/`/g,"");}
+    function jsonPretty(data){return JSON.stringify(data,null,2);}
+    function extractMetric(html){const div=document.createElement("div");div.innerHTML=html||"";const value=div.querySelector(".metric-value");return value?value.textContent:"...";}
+
+    function getApiToken(forceNew=false){
+      let token=localStorage.getItem("ITALIAN_TUTOR_TOKEN");
+      if(forceNew||!token){
+        token=prompt("Enter your local Italian Tutor API token:");
+        if(token)localStorage.setItem("ITALIAN_TUTOR_TOKEN",token);
+      }
+      return token||"";
+    }
+    function clearApiToken(){localStorage.removeItem("ITALIAN_TUTOR_TOKEN");}
+    function authHeaders(extra={}){return {...extra,"X-App-Token":getApiToken()};}
+    async function handleUnauthorized(path){clearApiToken();setStatus("Token required.");alert("API token missing or wrong. Please enter it again.");getApiToken(true);throw new Error(`${path} failed: 401 Unauthorized`);}
+    async function apiGet(path){
+      loadingStart();
+      try{
+        const res=await fetch(API_BASE+path,{headers:authHeaders()});
+        if(res.status===401)await handleUnauthorized(path);
+        if(!res.ok)throw new Error(`${path} failed: ${res.status}`);
+        return await res.json();
+      }finally{loadingDone();}
+    }
+    async function apiPost(path,body){
+      loadingStart();
+      try{
+        const res=await fetch(API_BASE+path,{method:"POST",headers:authHeaders({"Content-Type":"application/json"}),body:JSON.stringify(body)});
+        if(res.status===401)await handleUnauthorized(path);
+        if(!res.ok)throw new Error(`${path} failed: ${res.status}`);
+        return await res.json();
+      }finally{loadingDone();}
+    }
+
+    async function fetchProtectedAudio(audioUrl){
+      if(!audioUrl)return null;
+      const res=await fetch(API_BASE+audioUrl,{headers:authHeaders()});
+      if(res.status===401)await handleUnauthorized(audioUrl);
+      if(!res.ok)throw new Error(`Audio fetch failed: ${res.status}`);
+      const blob=await res.blob();
+      return URL.createObjectURL(blob);
+    }
+
+    async function updateAudio(audioUrl){
+      const audio=el("replyAudio");
+      if(currentReplyAudioObjectUrl){URL.revokeObjectURL(currentReplyAudioObjectUrl);currentReplyAudioObjectUrl=null;}
+      if(!audioUrl){audio.removeAttribute("src");audio.classList.add("hidden");return;}
+      try{
+        currentReplyAudioObjectUrl=await fetchProtectedAudio(audioUrl);
+        audio.src=currentReplyAudioObjectUrl;
+        audio.classList.remove("hidden");
+        audio.play().catch(()=>{});
+      }catch(err){console.error(err);setStatus("Audio error.");}
+    }
+
+    function syncStateFromUI(){
+      state.mode=el("mode").value;state.level=el("level").value;state.topic=el("topic").value;
+      state.temperature=parseFloat(el("temperature").value);state.max_tokens=parseInt(el("maxTokens").value);
+      state.memory_interval=parseInt(el("memoryInterval").value);state.voice_enabled=el("voiceEnabled").checked;
+      state.voice_length=el("voiceLength").value;state.piper_length_scale=parseFloat(el("slowness").value);
+      state.fast_mode=el("fastMode").checked;state.text_first=el("textFirstMode")?el("textFirstMode").checked:true;
+    }
+    function updateSliderLabels(){
+      el("temperatureValue").textContent=el("temperature").value;el("maxTokensValue").textContent=el("maxTokens").value;
+      el("memoryIntervalValue").textContent=el("memoryInterval").value;el("slownessValue").textContent=el("slowness").value;
+    }
+    function applySettings(settings){
+      el("mode").value=settings.mode??state.mode;el("level").value=settings.level??state.level;el("topic").value=settings.topic??state.topic;
+      el("temperature").value=settings.temperature??state.temperature;el("maxTokens").value=settings.max_tokens??state.max_tokens;
+      el("memoryInterval").value=settings.memory_interval??state.memory_interval;el("voiceEnabled").checked=settings.voice_enabled??state.voice_enabled;
+      el("voiceLength").value=settings.voice_length??state.voice_length;el("slowness").value=settings.piper_length_scale??state.piper_length_scale;
+      el("fastMode").checked=settings.fast_mode??state.fast_mode;if(el("textFirstMode"))el("textFirstMode").checked=settings.text_first??state.text_first;updateSliderLabels();syncStateFromUI();
+    }
+
+    function renderChat(){
+      const chatBox=el("chatBox");chatBox.innerHTML="";
+      if(!history.length){history.push({role:"assistant",content:"Ciao Khaled! Sono il tuo tutor locale. Puoi praticare italiano, Patente B, vocabolario o parlare con la voce."});}
+      for(const item of history){
+        const msg=document.createElement("div");msg.className=`message ${item.role}`;
+        const role=document.createElement("div");role.className="role";role.textContent=item.role==="user"?"You":"Tutor";
+        const content=document.createElement("div");content.textContent=markdownToPlain(item.content);
+        msg.appendChild(role);msg.appendChild(content);chatBox.appendChild(msg);
+      }
+      chatBox.scrollTop=chatBox.scrollHeight;
+    }
+
+    function updateCards(cards){
+      if(!cards)return;
+      el("levelValue").textContent=extractMetric(cards.level);
+      el("topicValue").textContent=extractMetric(cards.topic);
+    }
+
+    function renderMasterPlan(data){
+      const plan=data.plan||{};
+      const summary=data.summary||{};
+      const next=data.next_action||{};
+      const tasks=plan.tasks||[];
+      const doneCount = tasks.filter(t=>t.done).length;
+      const pct = tasks.length ? Math.round(doneCount / tasks.length * 100) : 0;
+      if(el("masterProgressFill")) el("masterProgressFill").style.width = `${pct}%`;
+      el("masterPlanBox").innerHTML="";
+      const text=[
+        `${plan.title||"Today’s Master Learning Plan"} · ${plan.estimated_minutes||0} min`,
+        `Progress: ${pct}% · Streak: ${(summary.streak||{}).current||0} day(s) · Done: ${doneCount}/${tasks.length}`,
+        "",
+        ...tasks.map((t,i)=>`${t.done?"✅":"⬜"} ${i+1}. ${t.title} (${t.minutes} min)\n   Reason: ${t.reason}\n   Task ID: ${t.id}`),
+        "",
+        `Next action: ${next.title||"None"}`
+      ].join("\n");
+      el("masterPlanBox").textContent=text;
+
+      const buttons=document.createElement("div");
+      buttons.className="button-row";
+      buttons.style.marginTop="12px";
+      for(const task of tasks){
+        if(!task.done){
+          const btn=document.createElement("button");
+          btn.textContent=`Done: ${task.title.slice(0,22)}`;
+          btn.className="green";
+          btn.onclick=()=>completeMasterTask(task.id);
+          buttons.appendChild(btn);
+        }
+      }
+      el("masterPlanBox").appendChild(document.createElement("br"));
+      el("masterPlanBox").appendChild(buttons);
+    }
+
+    async function loadMaster(){
+      try{const res=await apiGet("/master/dashboard");renderMasterPlan(res.data);}
+      catch(err){console.error(err);el("masterPlanBox").textContent="Could not load master plan.";}
+    }
+    async function completeMasterTask(taskId){
+      try{const res=await apiPost("/master/task-done",{task_id:taskId});renderMasterPlan(res.data);setStatus("Task completed.");refreshHome().catch(()=>{});}
+      catch(err){console.error(err);setStatus("Task error.");}
+    }
+    async function regenerateMaster(){const res=await apiPost("/master/regenerate",{});renderMasterPlan(res.data);setStatus("Plan regenerated.");}
+    async function resetMaster(){if(!confirm("Reset today's plan?"))return;const res=await apiPost("/master/reset",{});renderMasterPlan(res.data);setStatus("Plan reset.");}
+
+    async function refreshHome(){
+      try{
+        const quick = await apiGet("/dashboard/quick");
+        const data = quick.data || {};
+        const memory = data.memory || {};
+        const progress = data.progress || {};
+        const vocab = progress.vocabulary || {};
+        const grammar = progress.grammar || {};
+        const db = progress.database || {};
+
+        if(memory.cards) updateCards(memory.cards);
+        if(el("memoryBox")) el("memoryBox").textContent = markdownToPlain(memory.memory_markdown || "");
+        el("dueValue").textContent = String(vocab.due ?? 0);
+        el("homeDueText").textContent = `${vocab.due ?? 0} vocabulary due · ${grammar.due ?? 0} grammar due`;
+        el("databaseValue").textContent = db.ok ? `OK · ${Math.round((db.size_bytes||0)/1024)} KB` : "Check";
+
+        if(data.master) renderMasterPlan(data.master);
+      }catch(err){
+        console.error(err);
+        showToast("Dashboard refresh failed");
+      }
+    }
+
+    async function loadInitialData(){
+      try{
+        setStatus("Loading...");
+        const settingsRes=await apiGet("/settings");applySettings(settingsRes.data.settings||{});
+        renderChat();await loadMaster();await refreshHome();await loadSessionList();setStatus("Ready.");
+      }catch(err){setStatus("Backend error.");console.error(err);}
+    }
+
+    function requestPayload(message){syncStateFromUI();return {message,history,mode:state.mode,level:state.level,topic:state.topic,temperature:state.temperature,max_tokens:state.max_tokens,voice_enabled:state.voice_enabled,piper_length_scale:state.piper_length_scale,voice_length:state.voice_length,memory_interval:state.memory_interval,fast_mode:state.fast_mode};}
+    function coachPayload(){syncStateFromUI();return {history,level:state.level,topic:state.topic,temperature:state.temperature,max_tokens:state.max_tokens,voice_enabled:state.voice_enabled,piper_length_scale:state.piper_length_scale,voice_length:state.voice_length,memory_interval:state.memory_interval,fast_mode:state.fast_mode};}
+    async function applyTutorData(data){history=data.history||history;updateCards(data.cards);await updateAudio(data.audio_url);setStatus(data.status||"Done.");renderChat();if(history.length>1)await saveCurrentSession(false);refreshHome().catch(()=>{});}
+    async function sendMessage(){
+      const message=el("messageInput").value.trim();if(!message)return;el("messageInput").value="";setStatus("Thinking...");el("sendBtn").disabled=true;
+      try{const endpoint = state.text_first ? "/chat-text" : "/chat";
+        const result=await apiPost(endpoint,requestPayload(message));await applyTutorData(result.data);showToast(state.text_first ? "Text reply ready" : "Reply ready");}
+      catch(err){setStatus("Chat error.");console.error(err);}
+      finally{el("sendBtn").disabled=false;}
+    }
+    async function runCoach(path,label){setStatus(`${label}...`);try{const result=await apiPost(path,coachPayload());await applyTutorData(result.data);showScreen("chatScreen");}catch(err){setStatus(`${label} error.`);console.error(err);}}
+
+    async function loadSessionList(){
+      try{
+        const result=await apiGet("/sessions");const sessions=result.data.sessions||[];const select=el("sessionSelect");select.innerHTML="";
+        for(const session of sessions){const option=document.createElement("option");option.value=session.id;option.textContent=`${session.updated_at} · ${session.title} · ${session.message_count} messages`;select.appendChild(option);}
+        if(currentSessionId)select.value=currentSessionId;el("sessionStatus").textContent=`${sessions.length} saved sessions.`;
+      }catch(err){el("sessionStatus").textContent="Could not load sessions.";console.error(err);}
+    }
+    async function createNewSession(){
+      const title=el("sessionTitle").value.trim()||"New learning session";
+      try{const result=await apiPost("/sessions/new",{title});currentSessionId=result.data.session.id;localStorage.setItem("ITALIAN_TUTOR_CURRENT_SESSION_ID",currentSessionId);history=[];renderChat();await saveCurrentSession(false);await loadSessionList();setStatus("New session created.");}
+      catch(err){setStatus("Session error.");console.error(err);}
+    }
+    async function saveCurrentSession(showStatus=true){
+      if(!currentSessionId){const title=el("sessionTitle").value.trim()||"Learning session";const result=await apiPost("/sessions/new",{title});currentSessionId=result.data.session.id;localStorage.setItem("ITALIAN_TUTOR_CURRENT_SESSION_ID",currentSessionId);}
+      const title=el("sessionTitle").value.trim()||"";
+      try{await apiPost("/sessions/save",{session_id:currentSessionId,title,history});if(showStatus)setStatus("Session saved.");await loadSessionList();}
+      catch(err){setStatus("Save session error.");console.error(err);}
+    }
+    async function loadSelectedSession(){
+      const sessionId=el("sessionSelect").value;if(!sessionId)return;
+      try{const result=await apiGet(`/sessions/${sessionId}`);const session=result.data.session;currentSessionId=session.id;localStorage.setItem("ITALIAN_TUTOR_CURRENT_SESSION_ID",currentSessionId);history=session.history||[];el("sessionTitle").value=session.title||"";renderChat();setStatus("Session loaded.");}
+      catch(err){setStatus("Load session error.");console.error(err);}
+    }
+    async function deleteSelectedSession(){
+      const sessionId=el("sessionSelect").value;if(!sessionId)return;if(!confirm("Delete selected session?"))return;
+      try{await apiPost("/sessions/delete",{session_id:sessionId});if(currentSessionId===sessionId){currentSessionId="";localStorage.removeItem("ITALIAN_TUTOR_CURRENT_SESSION_ID");history=[];renderChat();}await loadSessionList();setStatus("Session deleted.");}
+      catch(err){setStatus("Delete session error.");console.error(err);}
+    }
+
+    async function loadDueCards(){
+      try{
+        const result=await apiGet("/vocabulary/due");
+        if(!result.ok){el("reviewStatusBox").textContent=result.message||"Could not load due cards.";return;}
+        dueCards=result.data.cards||[];const summary=result.data.summary||{};el("dueValue").textContent=String(summary.due??dueCards.length);
+        if(!dueCards.length){currentReviewCard=null;el("reviewCardBox").textContent="No due cards. Add a word or sync memory.";setReviewButtons(false);return;}
+        currentReviewCard=dueCards[0];showReviewCard(currentReviewCard);setReviewButtons(true);el("reviewStatusBox").textContent=`${dueCards.length} card(s) due.`;
+      }catch(err){el("reviewStatusBox").textContent="Vocabulary error.";console.error(err);}
+    }
+    function showReviewCard(card){el("reviewCardBox").textContent=`Italian: ${card.word||""}\n\nMeaning: ${card.meaning||""}\n\nExample: ${card.example||"No example yet."}\n\nStatus: ${card.status||""} · Reviews: ${card.review_count||0}`;}
+    function setReviewButtons(enabled){["againBtn","hardBtn","goodBtn","easyBtn"].forEach(id=>el(id).disabled=!enabled);}
+    async function reviewCurrentCard(rating){
+      if(!currentReviewCard)return;
+      try{
+        const result=await apiPost("/vocabulary/review",{card_id:currentReviewCard.id,rating});dueCards=result.data.due_cards||[];
+        el("reviewStatusBox").textContent=result.message||`Reviewed: ${rating}`;
+        if(dueCards.length){currentReviewCard=dueCards[0];showReviewCard(currentReviewCard);setReviewButtons(true);}
+        else{currentReviewCard=null;el("reviewCardBox").textContent="Done. No more due cards.";setReviewButtons(false);}
+        refreshHome().catch(()=>{});
+      }catch(err){el("reviewStatusBox").textContent="Review error.";console.error(err);}
+    }
+    async function syncMemoryVocabulary(){try{const result=await apiPost("/vocabulary/sync-memory",{});el("reviewStatusBox").textContent=`${result.message}\nAdded/updated: ${result.data.added_or_updated??0}`;await loadDueCards();}catch(err){el("reviewStatusBox").textContent="Sync error.";console.error(err);}}
+    async function addManualWord(){const word=el("manualWord").value.trim();const meaning=el("manualMeaning").value.trim();if(!word)return;try{await apiPost("/vocabulary/add",{word,meaning,source:"manual"});el("manualWord").value="";el("manualMeaning").value="";await loadDueCards();setStatus("Vocabulary card added.");}catch(err){setStatus("Vocabulary add error.");console.error(err);}}
+    async function exportVocabulary(){try{const result=await apiGet("/vocabulary/export");el("reviewStatusBox").textContent=`Exported to: ${result.data.csv_path}`;}catch(err){el("reviewStatusBox").textContent="Export error.";console.error(err);}}
+
+    async function loadPatenteDashboard(){
+      try{
+        const result=await apiGet("/patente/dashboard");const data=result.data||{};const summary=data.summary||{};const topics=data.topics||[];
+        const select=el("patenteTopic");if(!select.options.length){for(const topic of topics){const option=document.createElement("option");option.value=topic;option.textContent=topic;select.appendChild(option);}}
+        const weak=summary.weak_topics||[];
+        el("patenteProgressBox").textContent=`Attempted: ${summary.attempted||0}\nCorrect: ${summary.correct||0}\nWrong: ${summary.wrong||0}\nAccuracy: ${summary.accuracy||0}%\nCurrent streak: ${summary.streak||0}\n\nWeak topics:\n${weak.length?weak.map(w=>`- ${w.topic}: ${w.accuracy}% (${w.wrong} wrong)`).join("\n"):"- No weak topics yet."}`;
+      }catch(err){el("patenteProgressBox").textContent="Could not load Patente progress.";console.error(err);}
+    }
+    async function patenteLesson(){const topic=el("patenteTopic").value;setStatus("Creating Patente lesson...");try{const result=await apiPost("/patente/lesson",{topic,language_mode:"simple"});el("patenteLessonBox").textContent=markdownToPlain(result.data.lesson||"");setStatus("Patente lesson ready.");loadPatenteDashboard().catch(()=>{});}catch(err){el("patenteLessonBox").textContent="Lesson error.";console.error(err);}}
+    async function patenteQuiz(){const topic=el("patenteTopic").value;setStatus("Creating quiz...");try{const result=await apiPost("/patente/quiz",{topic});currentPatenteQuestion=result.data;el("patenteQuizBox").textContent=`Topic: ${currentPatenteQuestion.topic}\n\n${currentPatenteQuestion.question}`;el("patenteAnswerBox").textContent="Choose Vero or Falso.";el("patenteVeroBtn").disabled=false;el("patenteFalsoBtn").disabled=false;setStatus("Quiz ready.");}catch(err){el("patenteQuizBox").textContent="Quiz error.";console.error(err);}}
+    async function answerPatente(answer){if(!currentPatenteQuestion)return;try{const result=await apiPost("/patente/answer",{question_id:currentPatenteQuestion.id,answer});const data=result.data;el("patenteAnswerBox").textContent=`${data.correct?"✅ Correct":"❌ Wrong"}\n\nCorrect answer: ${data.correct_answer}\n\n${data.explanation||""}`;await loadPatenteDashboard();}catch(err){el("patenteAnswerBox").textContent="Answer error.";console.error(err);}}
+    async function explainPatenteQuestion(){const question=el("patenteQuestionInput").value.trim();const topic=el("patenteTopic").value;if(!question)return;try{const result=await apiPost("/patente/explain",{question,topic});el("patenteExplainBox").textContent=markdownToPlain(result.data.explanation||"");}catch(err){el("patenteExplainBox").textContent="Explanation error.";console.error(err);}}
+
+    async function createReport(){setStatus("Creating report...");try{const result=await apiPost("/session-report",history);el("reportBox").textContent=markdownToPlain(result.data.report);setStatus("Report created.");}catch(err){setStatus("Report error.");console.error(err);}}
+    async function refreshMemory(){try{const result=await apiGet("/memory");el("memoryBox").textContent=markdownToPlain(result.data.memory_markdown);updateCards(result.data.cards);setStatus("Memory refreshed.");}catch(err){setStatus("Memory error.");console.error(err);}}
+    async function resetMemory(){if(!confirm("Reset local memory?"))return;try{const result=await apiPost("/memory/reset",{});el("memoryBox").textContent=markdownToPlain(result.data.memory_markdown);setStatus("Memory reset.");}catch(err){setStatus("Reset memory error.");console.error(err);}}
+    async function refreshProgress(){
+      try{
+        const result=await apiGet("/progress/summary");const v=result.data.vocabulary||{};const p=result.data.patente||{};const s=result.data.sessions||{};const m=result.data.master||{};const d=result.data.database||{};
+        el("progressBox").textContent=`Master Plan\n- Done: ${m.done_count??0}/${m.task_count??0}\n- Remaining: ${m.remaining_count??0}\n\nVocabulary\n- Total: ${v.total??0}\n- Due: ${v.due??0}\n- Learning: ${v.learning??0}\n- Review: ${v.review??0}\n\nPatente B\n- Attempted: ${p.attempted??0}\n- Correct: ${p.correct??0}\n- Wrong: ${p.wrong??0}\n- Accuracy: ${p.accuracy??0}%\n\nSessions\n- Saved sessions: ${s.count??0}\n\nDatabase\n- OK: ${d.ok}\n- Size: ${Math.round((d.size_bytes||0)/1024)} KB\n- Path: ${d.path||""}`;
+      }catch(err){el("progressBox").textContent="Progress error.";console.error(err);}
+    }
+    async function saveSettings(){syncStateFromUI();try{await apiPost("/settings",state);el("settingsStatus").textContent="Settings saved.";setStatus("Settings saved.");}catch(err){el("settingsStatus").textContent="Could not save settings.";console.error(err);}}
+
+    async function dataHealth(){try{const r=await apiGet("/data/health");el("dataCenterBox").textContent=jsonPretty(r.data.database);setStatus("Database health loaded.");}catch(err){el("dataCenterBox").textContent="Database health error.";console.error(err);}}
+    async function compactDb(){try{const r=await apiPost("/data/compact",{});el("dataCenterBox").textContent=jsonPretty(r.data);setStatus("Database compacted.");}catch(err){el("dataCenterBox").textContent="Compact error.";console.error(err);}}
+    async function createBackup(includeAudio=false){try{const r=await apiPost("/data/backup",{include_audio:includeAudio});el("dataCenterBox").textContent=jsonPretty(r.data.backup);await listBackups();setStatus("Backup created.");}catch(err){el("dataCenterBox").textContent="Backup error.";console.error(err);}}
+    async function listBackups(){
+      try{
+        const r=await apiGet("/data/backups");const backups=r.data.backups||[];const select=el("backupSelect");select.innerHTML="";
+        for(const b of backups){const option=document.createElement("option");option.value=b.backup_name;option.textContent=`${b.created_at||""} · ${b.backup_name} · ${Math.round((b.size_bytes||0)/1024)} KB`;select.appendChild(option);}
+        el("dataCenterBox").textContent=`${backups.length} backup(s) found.\n\n`+backups.map(b=>`${b.backup_name} · ${Math.round((b.size_bytes||0)/1024)} KB`).join("\n");
+      }catch(err){el("dataCenterBox").textContent="List backups error.";console.error(err);}
+    }
+    async function restoreBackup(){const name=el("backupSelect").value;if(!name)return;if(!confirm("Restore outputs from this backup? This restores user data files only."))return;try{const r=await apiPost("/data/restore",{backup_name:name,restore_outputs_only:true});el("dataCenterBox").textContent=jsonPretty(r.data.restore);setStatus("Backup restored.");}catch(err){el("dataCenterBox").textContent="Restore error.";console.error(err);}}
+    function downloadBackup(){const name=el("backupSelect").value;if(!name)return;window.open(`${API_BASE}/data/backup/${encodeURIComponent(name)}`,"_blank");}
+    async function exportUser(){try{const r=await apiGet("/data/export-user");el("dataCenterBox").textContent=jsonPretty(r.data.export);setStatus("User data exported.");}catch(err){el("dataCenterBox").textContent="Export user data error.";console.error(err);}}
+    async function recentEvents(){try{const r=await apiGet("/data/events");el("dataCenterBox").textContent=jsonPretty(r.data.events);setStatus("Recent events loaded.");}catch(err){el("dataCenterBox").textContent="Events error.";console.error(err);}}
+
+    async function runDiagnostics(){try{const result=await apiGet("/diagnostics");el("diagnosticsBox").textContent=jsonPretty(result.data);setStatus("Diagnostics done.");}catch(err){setStatus("Diagnostics error.");console.error(err);}}
+    async function testOllama(){try{const result=await apiGet("/diagnostics/ollama");el("diagnosticsBox").textContent=markdownToPlain(result.data.result);}catch(err){el("diagnosticsBox").textContent="Ollama test error.";console.error(err);}}
+    async function testPiper(){
+      try{
+        const result=await apiGet("/diagnostics/piper");el("diagnosticsBox").textContent=markdownToPlain(result.data.status);
+        const audio=el("diagnosticsAudio");
+        if(currentDiagnosticsAudioObjectUrl){URL.revokeObjectURL(currentDiagnosticsAudioObjectUrl);currentDiagnosticsAudioObjectUrl=null;}
+        if(result.data.audio_url){currentDiagnosticsAudioObjectUrl=await fetchProtectedAudio(result.data.audio_url);audio.src=currentDiagnosticsAudioObjectUrl;audio.classList.remove("hidden");audio.play().catch(()=>{});}
+      }catch(err){el("diagnosticsBox").textContent="Piper test error.";console.error(err);}
+    }
+
+    function pickRecordingMimeType(){
+      const candidates=[{mime:"audio/webm;codecs=opus",ext:"webm"},{mime:"audio/webm",ext:"webm"},{mime:"audio/mp4",ext:"m4a"},{mime:"audio/aac",ext:"aac"}];
+      if(!window.MediaRecorder)return {mime:"",ext:"webm"};
+      for(const candidate of candidates){try{if(MediaRecorder.isTypeSupported(candidate.mime))return candidate;}catch(e){}}
+      return {mime:"",ext:"webm"};
+    }
+    async function toggleRecording(){
+      if(mediaRecorder&&mediaRecorder.state==="recording"){mediaRecorder.stop();el("recordBtn").textContent="Start Recording";el("recordBtn").classList.add("red");setStatus("Recording stopped.");return;}
+      try{
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("Microphone API is not available. Use trusted HTTPS.");
+        const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];recordedBlob=null;
+        const selected=pickRecordingMimeType();recordedMimeType=selected.mime;recordedExtension=selected.ext;
+        mediaRecorder=recordedMimeType?new MediaRecorder(stream,{mimeType:recordedMimeType}):new MediaRecorder(stream);
+        mediaRecorder.ondataavailable=(event)=>{if(event.data&&event.data.size>0)recordedChunks.push(event.data);};
+        mediaRecorder.onstop=()=>{recordedBlob=new Blob(recordedChunks,{type:recordedMimeType||"audio/webm"});const audioUrl=URL.createObjectURL(recordedBlob);el("recordedAudio").src=audioUrl;el("recordedAudio").classList.remove("hidden");el("sendVoiceBtn").disabled=false;el("recordStatus").textContent=`Recording ready (${recordedMimeType||"default"}).`;stream.getTracks().forEach(track=>track.stop());};
+        mediaRecorder.start();el("recordBtn").textContent="Stop Recording";el("recordBtn").classList.remove("red");el("recordStatus").textContent=`Recording... (${recordedMimeType||"default format"})`;setStatus("Recording...");
+      }catch(err){el("recordStatus").textContent=`${err.name||"MicrophoneError"}: ${err.message||err}`;setStatus("Microphone error.");console.error(err);}
+    }
+    async function transcribeAndSendVoice(){
+      if(!recordedBlob)return;setStatus("Transcribing voice...");el("sendVoiceBtn").disabled=true;
+      try{
+        const formData=new FormData();formData.append("file",recordedBlob,`recording.${recordedExtension}`);
+        const transcribeRes=await fetch(API_BASE+"/transcribe",{method:"POST",headers:authHeaders(),body:formData});
+        if(transcribeRes.status===401)await handleUnauthorized("/transcribe");
+        const data=await transcribeRes.json();if(!data.ok)throw new Error(data.message||"Transcription failed");
+        const transcript=data.data.transcript||"";el("messageInput").value=transcript;
+        if(transcript.trim()){showScreen("chatScreen");const result=await apiPost("/chat",requestPayload(transcript));await applyTutorData(result.data);}else{setStatus("No transcript detected.");}
+      }catch(err){setStatus("Voice send error.");console.error(err);}
+      finally{el("sendVoiceBtn").disabled=false;}
+    }
+
+
+    function latestUserMessage(){
+      for(let i=history.length-1;i>=0;i--){
+        if(history[i].role==="user") return history[i].content || "";
+      }
+      return "";
+    }
+
+    function setGrammarButtons(enabled){
+      ["grammarAgainBtn","grammarHardBtn","grammarGoodBtn","grammarEasyBtn"].forEach(id=>el(id).disabled=!enabled);
+    }
+
+    function showGrammarMistake(m){
+      el("grammarCardBox").textContent =
+        `Wrong: ${m.wrong_sentence || ""}\n\n` +
+        `Correct: ${m.corrected_sentence || ""}\n\n` +
+        `Category: ${m.category || ""}\n\n` +
+        `Explanation: ${m.explanation || ""}\n\n` +
+        `Status: ${m.status || ""} · Reviews: ${m.review_count || 0}`;
+    }
+
+    async function loadGrammarDue(){
+      try{
+        const result = await apiGet("/grammar/due");
+        const mistakes = result.data.mistakes || [];
+        if(!mistakes.length){
+          currentGrammarMistake = null;
+          setGrammarButtons(false);
+          el("grammarCardBox").textContent = "No due grammar mistakes.";
+          el("grammarStatusBox").textContent = JSON.stringify(result.data.summary || {}, null, 2);
+          return;
+        }
+        currentGrammarMistake = mistakes[0];
+        showGrammarMistake(currentGrammarMistake);
+        setGrammarButtons(true);
+        el("grammarStatusBox").textContent = `${mistakes.length} grammar mistake(s) due.`;
+      }catch(err){
+        el("grammarStatusBox").textContent = "Grammar load error.";
+        console.error(err);
+      }
+    }
+
+    async function reviewGrammar(rating){
+      if(!currentGrammarMistake) return;
+      try{
+        const result = await apiPost("/grammar/review", {mistake_id: currentGrammarMistake.id, rating});
+        const due = result.data.due_mistakes || [];
+        el("grammarStatusBox").textContent = result.message;
+        if(due.length){
+          currentGrammarMistake = due[0];
+          showGrammarMistake(currentGrammarMistake);
+          setGrammarButtons(true);
+        }else{
+          currentGrammarMistake = null;
+          setGrammarButtons(false);
+          el("grammarCardBox").textContent = "Done. No more due grammar mistakes.";
+        }
+      }catch(err){
+        el("grammarStatusBox").textContent = "Grammar review error.";
+        console.error(err);
+      }
+    }
+
+    async function analyzeGrammar(){
+      const message = latestUserMessage() || el("manualWrongSentence").value.trim();
+      if(!message){
+        el("grammarStatusBox").textContent = "No user message found. Write a wrong sentence manually or chat first.";
+        return;
+      }
+      try{
+        const result = await apiPost("/grammar/analyze", {message, assistant_message:"", level:state.level});
+        el("grammarStatusBox").textContent = JSON.stringify(result.data, null, 2);
+        await loadGrammarDue();
+      }catch(err){
+        el("grammarStatusBox").textContent = "Grammar analysis error.";
+        console.error(err);
+      }
+    }
+
+    async function addGrammarMistake(){
+      const wrong = el("manualWrongSentence").value.trim();
+      const corrected = el("manualCorrectSentence").value.trim();
+      const category = el("manualGrammarCategory").value.trim() || "general grammar";
+      if(!wrong && !corrected) return;
+      try{
+        const result = await apiPost("/grammar/add", {wrong_sentence:wrong, corrected_sentence:corrected, category, explanation:"Manual entry"});
+        el("grammarStatusBox").textContent = result.message;
+        el("manualWrongSentence").value = "";
+        el("manualCorrectSentence").value = "";
+        await loadGrammarDue();
+      }catch(err){
+        el("grammarStatusBox").textContent = "Add grammar error.";
+        console.error(err);
+      }
+    }
+
+    async function grammarPractice(){
+      try{
+        const result = await apiPost("/grammar/practice", coachPayload());
+        await applyTutorData(result.data);
+        showScreen("chatScreen");
+      }catch(err){
+        el("grammarStatusBox").textContent = "Grammar practice error.";
+        console.error(err);
+      }
+    }
+
+    function showExamQuestion(exam){
+      currentExam = exam;
+      const questions = exam.questions || [];
+      const answers = exam.answers || {};
+      currentExamQuestion = null;
+      for(const q of questions){
+        if(!answers[q.id]){
+          currentExamQuestion = q;
+          break;
+        }
+      }
+
+      if(!currentExamQuestion){
+        el("examBox").textContent = "Exam completed.";
+        el("examVeroBtn").disabled = true;
+        el("examFalsoBtn").disabled = true;
+        return;
+      }
+
+      const score = exam.score || {};
+      el("examBox").textContent =
+        `Exam: ${exam.id}\n` +
+        `Question ${currentExamQuestion.number || ""}/${questions.length}\n` +
+        `Answered: ${score.answered || 0} · Wrong: ${score.wrong || 0} · Max errors: ${exam.max_errors}\n\n` +
+        `Topic: ${currentExamQuestion.topic}\n\n${currentExamQuestion.question}`;
+      el("examVeroBtn").disabled = false;
+      el("examFalsoBtn").disabled = false;
+    }
+
+    async function startExam(count){
+      try{
+        const result = await apiPost("/exam/start", {count, duration_minutes: count >= 30 ? 20 : 8, max_errors: count >= 30 ? 3 : 1});
+        showExamQuestion(result.data.exam);
+        el("examResultBox").textContent = "Exam started.";
+      }catch(err){
+        el("examResultBox").textContent = "Start exam error.";
+        console.error(err);
+      }
+    }
+
+    async function answerExamQuestion(answer){
+      if(!currentExamQuestion) return;
+      try{
+        const result = await apiPost("/exam/answer", {question_id: currentExamQuestion.id, answer});
+        const data = result.data;
+        const ar = data.answer_result || {};
+        el("examResultBox").textContent =
+          `${ar.correct ? "✅ Correct" : "❌ Wrong"}\n\n` +
+          `Correct answer: ${ar.correct_answer}\n\n${ar.explanation || ""}`;
+
+        if(data.exam && data.exam.score && data.exam.score.completed){
+          currentExam = null;
+          currentExamQuestion = null;
+          el("examBox").textContent =
+            `Exam completed.\n` +
+            `Correct: ${data.exam.score.correct}\n` +
+            `Wrong: ${data.exam.score.wrong}\n` +
+            `Passed: ${data.exam.score.passed ? "YES" : "NO"}`;
+          el("examVeroBtn").disabled = true;
+          el("examFalsoBtn").disabled = true;
+        }else if(data.exam){
+          showExamQuestion(data.exam);
+        }
+      }catch(err){
+        el("examResultBox").textContent = "Exam answer error.";
+        console.error(err);
+      }
+    }
+
+    async function loadExamDashboard(){
+      try{
+        const result = await apiGet("/exam/dashboard");
+        if(result.data.active_exam){
+          showExamQuestion(result.data.active_exam);
+        }else{
+          el("examBox").textContent = JSON.stringify(result.data.summary, null, 2);
+          el("examVeroBtn").disabled = true;
+          el("examFalsoBtn").disabled = true;
+        }
+        el("examResultBox").textContent = JSON.stringify(result.data.history || [], null, 2);
+      }catch(err){
+        el("examResultBox").textContent = "Exam dashboard error.";
+        console.error(err);
+      }
+    }
+
+    async function cancelExamUi(){
+      try{
+        const result = await apiPost("/exam/cancel", {});
+        currentExam = null;
+        currentExamQuestion = null;
+        el("examBox").textContent = JSON.stringify(result.data, null, 2);
+        el("examVeroBtn").disabled = true;
+        el("examFalsoBtn").disabled = true;
+      }catch(err){
+        el("examResultBox").textContent = "Cancel exam error.";
+        console.error(err);
+      }
+    }
+
+    async function importMaterial(){
+      const file = el("importFileInput").files[0];
+      if(!file){
+        el("importBox").textContent = "Choose a file first.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file, file.name);
+
+      try{
+        const res = await fetch(API_BASE + "/import/material", {
+          method: "POST",
+          headers: authHeaders(),
+          body: formData,
+        });
+        if(res.status === 401) await handleUnauthorized("/import/material");
+        const data = await res.json();
+        el("importBox").textContent = JSON.stringify(data.data || data, null, 2);
+      }catch(err){
+        el("importBox").textContent = "Import error.";
+        console.error(err);
+      }
+    }
+
+    async function importSummary(){
+      try{
+        const result = await apiGet("/import/summary");
+        el("importBox").textContent = JSON.stringify(result.data, null, 2);
+      }catch(err){
+        el("importBox").textContent = "Import summary error.";
+        console.error(err);
+      }
+    }
+
+    async function clearImports(){
+      if(!confirm("Clear imported questions?")) return;
+      const result = await apiPost("/import/clear", {});
+      el("importBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function analyticsDashboard(){
+      try{
+        const result = await apiGet("/analytics/dashboard");
+        el("progressBox").textContent = JSON.stringify(result.data, null, 2);
+      }catch(err){
+        el("progressBox").textContent = "Analytics error.";
+        console.error(err);
+      }
+    }
+
+    async function analyticsReport(){
+      try{
+        const result = await apiGet("/analytics/report");
+        el("progressBox").textContent = markdownToPlain(result.data.report || "");
+      }catch(err){
+        el("progressBox").textContent = "Analytics report error.";
+        console.error(err);
+      }
+    }
+
+    async function packageInfo(){
+      try{
+        const result = await apiGet("/package/info");
+        el("dataCenterBox").textContent = JSON.stringify(result.data, null, 2);
+      }catch(err){
+        el("dataCenterBox").textContent = "Package info error.";
+        console.error(err);
+      }
+    }
+
+
+
+    function renderSmartSession(session){
+      currentSmartSession = session;
+      completedSmartSteps = [];
+      const steps = session.steps || [];
+      let text = `${session.title || "Smart Session"} · ${session.estimated_minutes || 0} min\nTopic: ${session.topic || ""}\n\n`;
+      text += steps.map((s,i)=>`⬜ ${i+1}. ${s.title} (${s.minutes} min)\n   ${s.prompt}\n   ID: ${s.id}`).join("\n\n");
+      el("smartSessionBox").textContent = text;
+
+      const btns = document.createElement("div");
+      btns.className = "button-row";
+      btns.style.marginTop = "12px";
+      for(const step of steps){
+        const btn = document.createElement("button");
+        btn.textContent = `Done: ${step.title.slice(0,22)}`;
+        btn.className = "green";
+        btn.onclick = () => {
+          if(!completedSmartSteps.includes(step.id)) completedSmartSteps.push(step.id);
+          btn.disabled = true;
+          btn.textContent = `✅ ${step.title.slice(0,22)}`;
+        };
+        btns.appendChild(btn);
+      }
+      el("smartSessionBox").appendChild(document.createElement("br"));
+      el("smartSessionBox").appendChild(btns);
+    }
+
+    async function startSmartSession(){
+      const topic = el("smartTopicInput").value.trim() || "daily Italian and Patente practice";
+      try{
+        const result = await apiPost("/smart-session/start", {topic});
+        renderSmartSession(result.data.session);
+        showToast("Smart session ready");
+      }catch(err){
+        el("smartSessionBox").textContent = "Smart session error.";
+        console.error(err);
+      }
+    }
+
+    async function summarizeSmartSession(){
+      if(!currentSmartSession){
+        el("smartSessionBox").textContent = "Start a smart session first.";
+        return;
+      }
+      try{
+        const result = await apiPost("/smart-session/summary", {session: currentSmartSession, completed_step_ids: completedSmartSteps});
+        el("smartSessionBox").textContent += "\n\nSESSION SUMMARY\n" + JSON.stringify(result.data, null, 2);
+        showToast("Smart session summarized");
+      }catch(err){
+        el("smartSessionBox").textContent = "Smart summary error.";
+        console.error(err);
+      }
+    }
+
+    async function uploadKnowledge(){
+      const file = el("knowledgeFileInput").files[0];
+      if(!file){
+        el("knowledgeBox").textContent = "Choose a file first.";
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", file, file.name);
+      try{
+        const res = await fetch(API_BASE + "/knowledge/upload", {method:"POST", headers:authHeaders(), body:formData});
+        if(res.status === 401) await handleUnauthorized("/knowledge/upload");
+        const data = await res.json();
+        el("knowledgeBox").textContent = JSON.stringify(data.data || data, null, 2);
+        showToast("Knowledge uploaded");
+      }catch(err){
+        el("knowledgeBox").textContent = "Knowledge upload error.";
+        console.error(err);
+      }
+    }
+
+    async function addKnowledgeText(){
+      const title = el("knowledgeTitle").value.trim() || "Manual note";
+      const text = el("knowledgeTextInput").value.trim();
+      if(!text){
+        el("knowledgeBox").textContent = "Paste some text first.";
+        return;
+      }
+      try{
+        const result = await apiPost("/knowledge/add-text", {title, text, source:"manual", tags:["manual"]});
+        el("knowledgeBox").textContent = JSON.stringify(result.data, null, 2);
+        el("knowledgeTextInput").value = "";
+        showToast("Text added");
+      }catch(err){
+        el("knowledgeBox").textContent = "Add knowledge error.";
+        console.error(err);
+      }
+    }
+
+    async function knowledgeSummary(){
+      const result = await apiGet("/knowledge/summary");
+      el("knowledgeBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function clearKnowledge(){
+      if(!confirm("Clear local Knowledge Brain?")) return;
+      const result = await apiPost("/knowledge/clear", {});
+      el("knowledgeBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function searchKnowledge(){
+      const query = el("knowledgeQuestionInput").value.trim();
+      if(!query) return;
+      const result = await apiPost("/knowledge/search", {query, limit:5});
+      el("knowledgeBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function answerKnowledge(){
+      const question = el("knowledgeQuestionInput").value.trim();
+      if(!question) return;
+      try{
+        const result = await apiPost("/knowledge/answer", {question, history, level:state.level, voice_enabled:false});
+        if(!result.ok){
+          el("knowledgeBox").textContent = result.message;
+          return;
+        }
+        const tutor = result.data.tutor || {};
+        el("knowledgeBox").textContent = "CONTEXT USED:\n" + (result.data.context || "") + "\n\nANSWER:\n" + JSON.stringify(tutor, null, 2);
+        if(tutor.history){
+          history = tutor.history;
+          renderChat();
+        }
+      }catch(err){
+        el("knowledgeBox").textContent = "Knowledge answer error.";
+        console.error(err);
+      }
+    }
+
+    async function roadSignDashboard(){
+      const result = await apiGet("/road-signs/dashboard");
+      el("roadSignBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function roadSignQuiz(){
+      const result = await apiGet("/road-signs/quiz");
+      currentRoadSignQuiz = result.data;
+      el("roadSignBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function addRoadSign(){
+      const payload = {
+        name: el("roadSignName").value.trim(),
+        category: el("roadSignCategory").value.trim(),
+        meaning_it: el("roadSignMeaningIt").value.trim(),
+        meaning_en: el("roadSignMeaningEn").value.trim(),
+        driver_action: el("roadSignAction").value.trim(),
+      };
+      if(!payload.name){
+        el("roadSignBox").textContent = "Enter sign name first.";
+        return;
+      }
+      const result = await apiPost("/road-signs/add", payload);
+      el("roadSignBox").textContent = JSON.stringify(result.data, null, 2);
+      showToast("Road sign added");
+    }
+
+    async function answerRoadSign(){
+      if(!currentRoadSignQuiz || !currentRoadSignQuiz.card_id){
+        el("roadSignBox").textContent = "Start a road sign quiz first.";
+        return;
+      }
+      const answer = el("roadSignAnswerInput").value.trim();
+      const result = await apiPost("/road-signs/answer", {card_id:currentRoadSignQuiz.card_id, answer});
+      el("roadSignBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function journeyDashboard(){
+      const result = await apiGet("/journey/dashboard");
+      el("progressBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function weeklyReport(){
+      const result = await apiGet("/weekly-report");
+      el("progressBox").textContent = markdownToPlain(result.data.report || JSON.stringify(result.data, null, 2));
+    }
+
+
+
+    async function rebuildVector(){
+      try{
+        const result = await apiPost("/vector/rebuild", {model:"nomic-embed-text", limit:null});
+        el("knowledgeBox").textContent = JSON.stringify(result.data, null, 2);
+        showToast(result.ok ? "Vector index built" : "Vector build issue");
+      }catch(err){
+        el("knowledgeBox").textContent = "Vector rebuild error. Check Ollama and run: ollama pull nomic-embed-text";
+        console.error(err);
+      }
+    }
+
+    async function vectorSummary(){
+      const result = await apiGet("/vector/summary");
+      el("knowledgeBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function vectorSearch(){
+      const query = el("knowledgeQuestionInput").value.trim();
+      if(!query) return;
+      const result = await apiPost("/vector/search", {query, limit:5, model:"nomic-embed-text"});
+      el("knowledgeBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function vectorAnswer(){
+      const question = el("knowledgeQuestionInput").value.trim();
+      if(!question) return;
+      try{
+        const result = await apiPost("/vector/answer", {question, history, level:state.level, voice_enabled:false, model:"nomic-embed-text"});
+        if(!result.ok){
+          el("knowledgeBox").textContent = result.message + "\n\nTry: ollama pull nomic-embed-text, then Build Vector Index.";
+          return;
+        }
+        const tutor = result.data.tutor || {};
+        el("knowledgeBox").textContent = "VECTOR CONTEXT USED:\n" + (result.data.context || "") + "\n\nANSWER DATA:\n" + JSON.stringify(tutor, null, 2);
+        if(tutor.history){
+          history = tutor.history;
+          renderChat();
+        }
+      }catch(err){
+        el("knowledgeBox").textContent = "Vector answer error.";
+        console.error(err);
+      }
+    }
+
+    async function ocrExtract(){
+      const file = el("ocrFileInput").files[0];
+      if(!file){
+        el("knowledgeBox").textContent = "Choose a PDF/image/text file first.";
+        return;
+      }
+      const formData = new FormData();
+      formData.append("file", file, file.name);
+      formData.append("add_to_knowledge", "true");
+      try{
+        const res = await fetch(API_BASE + "/ocr/extract", {method:"POST", headers:authHeaders(), body:formData});
+        if(res.status === 401) await handleUnauthorized("/ocr/extract");
+        const data = await res.json();
+        el("knowledgeBox").textContent = JSON.stringify(data.data || data, null, 2);
+      }catch(err){
+        el("knowledgeBox").textContent = "OCR import error.";
+        console.error(err);
+      }
+    }
+
+    async function uploadRoadSignImage(){
+      const file = el("roadSignImageInput").files[0];
+      const name = el("roadSignName").value.trim();
+      if(!file || !name){
+        el("roadSignBox").textContent = "Choose an image and enter sign name first.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file, file.name);
+      formData.append("name", name);
+      formData.append("category", el("roadSignCategory").value.trim() || "general");
+      formData.append("meaning_it", el("roadSignMeaningIt").value.trim());
+      formData.append("meaning_en", el("roadSignMeaningEn").value.trim());
+      formData.append("driver_action", el("roadSignAction").value.trim());
+
+      try{
+        const res = await fetch(API_BASE + "/road-signs/upload-card", {method:"POST", headers:authHeaders(), body:formData});
+        if(res.status === 401) await handleUnauthorized("/road-signs/upload-card");
+        const data = await res.json();
+        el("roadSignBox").textContent = JSON.stringify(data.data || data, null, 2);
+        showToast("Image sign uploaded");
+      }catch(err){
+        el("roadSignBox").textContent = "Road sign image upload error.";
+        console.error(err);
+      }
+    }
+
+    async function startScenario(){
+      const scenario_id = el("scenarioSelect").value || "cafe";
+      const result = await apiPost("/scenario/start", {scenario_id, level:state.level});
+      currentScenarioSession = result.data.session;
+      el("scenarioBox").textContent = JSON.stringify(currentScenarioSession, null, 2);
+      if(currentScenarioSession.starter){
+        history.push({role:"assistant", content: currentScenarioSession.starter});
+        renderChat();
+      }
+    }
+
+    async function sendScenario(){
+      if(!currentScenarioSession){
+        await startScenario();
+      }
+      const message = el("messageInput").value.trim() || latestUserMessage();
+      if(!message){
+        el("scenarioBox").textContent = "Write a message in the chat box first.";
+        return;
+      }
+      const result = await apiPost("/scenario/respond", {session:currentScenarioSession, message});
+      currentScenarioSession = result.data.session;
+      el("scenarioBox").textContent = JSON.stringify(result.data, null, 2);
+      if(result.data.reply){
+        history.push({role:"user", content: message});
+        history.push({role:"assistant", content: result.data.reply});
+        renderChat();
+      }
+    }
+
+    async function loadShadowing(){
+      const result = await apiGet(`/pronunciation/shadowing?level=${encodeURIComponent(state.level)}`);
+      el("expectedPronunciation").value = result.data.sentence || "";
+      el("pronunciationBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function checkPronunciation(){
+      const expected = el("expectedPronunciation").value.trim();
+      const transcript = el("pronunciationTranscript").value.trim() || latestUserMessage();
+      if(!expected || !transcript){
+        el("pronunciationBox").textContent = "Add expected sentence and transcript first.";
+        return;
+      }
+      const result = await apiPost("/pronunciation/check", {expected_sentence:expected, transcript});
+      el("pronunciationBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function visualCharts(){
+      const result = await apiGet("/charts/dashboard");
+      const charts = result.data.charts || [];
+      el("progressBox").innerHTML = charts.map(c => `<div style="margin-bottom:14px">${c.svg}</div>`).join("") || "No charts yet.";
+    }
+
+    async function migrationStatus(){
+      const result = await apiGet("/migration/status");
+      el("dataCenterBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function migrationRun(){
+      if(!confirm("Mirror JSON data into SQLite tables now?")) return;
+      const result = await apiPost("/migration/run", {});
+      el("dataCenterBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+
+
+    async function loadVersion(){
+      try{
+        const result = await apiGet("/version");
+        if(el("versionBox")){
+          el("versionBox").textContent = `${result.data.name} · version ${result.data.version} · ${result.data.phase}`;
+        }
+        if(el("qaBox")){
+          el("qaBox").textContent = JSON.stringify(result.data, null, 2);
+        }
+      }catch(err){
+        console.error(err);
+      }
+    }
+
+    function onboardingGoals(){
+      const goal = el("onboardingGoal").value;
+      if(goal === "both") return ["Italian", "Patente"];
+      return [goal];
+    }
+
+    async function loadOnboarding(){
+      const result = await apiGet("/onboarding");
+      const profile = result.data.profile || {};
+      if(profile.goals){
+        const goals = profile.goals;
+        el("onboardingGoal").value = goals.includes("Italian") && goals.includes("Patente") ? "both" : goals[0] || "both";
+      }
+      el("onboardingMinutes").value = profile.daily_minutes || 15;
+      el("onboardingLevel").value = profile.italian_level || "auto";
+      el("onboardingEnglish").checked = profile.english_explanations !== false;
+      el("onboardingBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function saveOnboarding(){
+      const payload = {
+        completed:true,
+        goals:onboardingGoals(),
+        daily_minutes:parseInt(el("onboardingMinutes").value || "15"),
+        italian_level:el("onboardingLevel").value,
+        english_explanations:el("onboardingEnglish").checked,
+        voice_enabled:el("voiceEnabled") ? el("voiceEnabled").checked : true,
+        preferred_mode:"mixed",
+        notes:"Saved from mobile UI"
+      };
+      const result = await apiPost("/onboarding", payload);
+      el("onboardingBox").textContent = JSON.stringify(result.data, null, 2);
+      showToast("Onboarding saved");
+    }
+
+    async function loadProfiles(){
+      const result = await apiGet("/profiles");
+      const select = el("profileSelect");
+      if(select){
+        select.innerHTML = "";
+        for(const p of result.data.profiles || []){
+          const option = document.createElement("option");
+          option.value = p.id;
+          option.textContent = `${p.name} · ${p.id}`;
+          select.appendChild(option);
+        }
+        select.value = result.data.current_profile_id || "";
+      }
+      if(el("onboardingBox")){
+        el("onboardingBox").textContent = JSON.stringify(result.data, null, 2);
+      }
+    }
+
+    async function createProfile(){
+      const name = el("profileName").value.trim() || "New User";
+      const email = el("profileEmail").value.trim();
+      const result = await apiPost("/profiles/create", {name, email, notes:"Created from mobile UI"});
+      el("onboardingBox").textContent = JSON.stringify(result.data, null, 2);
+      await loadProfiles();
+      showToast("Profile created");
+    }
+
+    async function switchProfileUi(){
+      const profile_id = el("profileSelect").value;
+      if(!profile_id) return;
+      const result = await apiPost("/profiles/switch", {profile_id});
+      el("onboardingBox").textContent = JSON.stringify(result.data, null, 2);
+      showToast("Profile switched");
+    }
+
+    async function runSelfTest(){
+      const result = await apiGet("/qa/self-test");
+      el("qaBox").textContent = JSON.stringify(result.data, null, 2);
+      showToast(result.data.ok ? "Self-test OK" : "Self-test needs attention");
+    }
+
+    async function loadErrorLog(){
+      const result = await apiGet("/qa/errors");
+      el("qaBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function clearErrorLog(){
+      if(!confirm("Clear error log?")) return;
+      const result = await apiPost("/qa/errors/clear", {});
+      el("qaBox").textContent = JSON.stringify(result.data, null, 2);
+    }
+
+    async function createPortfolioReadme(){
+      const result = await apiGet("/portfolio/readme");
+      el("qaBox").textContent = result.data.markdown || JSON.stringify(result.data, null, 2);
+      showToast("Portfolio README created");
+    }
+
+    async function createDemoScript(){
+      const result = await apiGet("/portfolio/demo-script");
+      el("qaBox").textContent = result.data.markdown || JSON.stringify(result.data, null, 2);
+      showToast("Demo script created");
+    }
+
+
+    function showScreen(screenId){
+      document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+      el(screenId).classList.add("active");const nav=document.querySelector(`.nav-btn[data-screen="${screenId}"]`);if(nav)nav.classList.add("active");
+      const titles={
+        homeScreen:["Ciao Khaled 👋","Your daily dashboard for Italian, Patente, review, progress, and data safety."],
+        chatScreen:["Italian Chat","Speak, write, correct mistakes, and continue saved sessions."],
+        patenteScreen:["Patente B Theory","Study Italian driving-license theory with Vero/Falso practice."],
+        reviewScreen:["Review","Practice vocabulary with spaced repetition."],
+        progressScreen:["Progress","See sessions, vocabulary, Patente accuracy, master plan, and reports."],
+        settingsScreen:["Settings + Data Center","Voice, speed, diagnostics, SQLite health, backups, and restore."]
+      };
+      el("pageTitle").textContent=titles[screenId][0];el("pageSubtitle").textContent=titles[screenId][1];
+      if(!loadedScreens.has(screenId)){
+        loadedScreens.add(screenId);
+        if(screenId==="reviewScreen"){loadDueCards().catch(()=>{});loadGrammarDue().catch(()=>{});}
+        if(screenId==="patenteScreen"){loadPatenteDashboard().catch(()=>{});loadExamDashboard().catch(()=>{});importSummary().catch(()=>{});roadSignDashboard().catch(()=>{});}
+        if(screenId==="progressScreen"){refreshProgress().catch(()=>{});analyticsDashboard().catch(()=>{});journeyDashboard().catch(()=>{});}
+        if(screenId==="settingsScreen"){dataHealth().catch(()=>{});listBackups().catch(()=>{});knowledgeSummary().catch(()=>{});vectorSummary().catch(()=>{});migrationStatus().catch(()=>{});loadOnboarding().catch(()=>{});loadProfiles().catch(()=>{});loadVersion().catch(()=>{});}
+      }
+    }
+
+    function setupEvents(){
+      document.querySelectorAll(".nav-btn").forEach(btn=>btn.addEventListener("click",()=>showScreen(btn.dataset.screen)));
+      document.querySelectorAll(".task-card[data-go]").forEach(card=>card.addEventListener("click",()=>showScreen(`${card.dataset.go}Screen`)));
+
+      el("startSmartSessionBtn").addEventListener("click", startSmartSession);
+      el("summarizeSmartSessionBtn").addEventListener("click", summarizeSmartSession);
+
+      el("uploadKnowledgeBtn").addEventListener("click", uploadKnowledge);
+      el("addKnowledgeTextBtn").addEventListener("click", addKnowledgeText);
+      el("knowledgeSummaryBtn").addEventListener("click", knowledgeSummary);
+      el("clearKnowledgeBtn").addEventListener("click", clearKnowledge);
+      el("searchKnowledgeBtn").addEventListener("click", searchKnowledge);
+      el("answerKnowledgeBtn").addEventListener("click", answerKnowledge);
+
+      el("roadSignDashboardBtn").addEventListener("click", roadSignDashboard);
+      el("roadSignQuizBtn").addEventListener("click", roadSignQuiz);
+      el("addRoadSignBtn").addEventListener("click", addRoadSign);
+      el("answerRoadSignBtn").addEventListener("click", answerRoadSign);
+
+      el("journeyBtn").addEventListener("click", journeyDashboard);
+      el("weeklyReportBtn").addEventListener("click", weeklyReport);
+
+
+      el("rebuildVectorBtn").addEventListener("click", rebuildVector);
+      el("vectorSummaryBtn").addEventListener("click", vectorSummary);
+      el("vectorSearchBtn").addEventListener("click", vectorSearch);
+      el("vectorAnswerBtn").addEventListener("click", vectorAnswer);
+      el("ocrExtractBtn").addEventListener("click", ocrExtract);
+      el("uploadRoadSignImageBtn").addEventListener("click", uploadRoadSignImage);
+      el("startScenarioBtn").addEventListener("click", startScenario);
+      el("sendScenarioBtn").addEventListener("click", sendScenario);
+      el("shadowingBtn").addEventListener("click", loadShadowing);
+      el("checkPronunciationBtn").addEventListener("click", checkPronunciation);
+      el("chartsBtn").addEventListener("click", visualCharts);
+      el("migrationStatusBtn").addEventListener("click", migrationStatus);
+      el("migrationRunBtn").addEventListener("click", migrationRun);
+
+
+      el("versionBtn").addEventListener("click", loadVersion);
+      el("selfTestBtn").addEventListener("click", runSelfTest);
+      el("errorLogBtn").addEventListener("click", loadErrorLog);
+      el("clearErrorsBtn").addEventListener("click", clearErrorLog);
+      el("portfolioReadmeBtn").addEventListener("click", createPortfolioReadme);
+      el("demoScriptBtn").addEventListener("click", createDemoScript);
+      el("loadOnboardingBtn").addEventListener("click", loadOnboarding);
+      el("saveOnboardingBtn").addEventListener("click", saveOnboarding);
+      el("createProfileBtn").addEventListener("click", createProfile);
+      el("switchProfileBtn").addEventListener("click", switchProfileUi);
+
+      el("refreshMasterBtn").addEventListener("click",loadMaster);el("regenerateMasterBtn").addEventListener("click",regenerateMaster);el("resetMasterBtn").addEventListener("click",resetMaster);
+      el("sendBtn").addEventListener("click",sendMessage);el("messageInput").addEventListener("keydown",event=>{if(event.key==="Enter"&&(event.ctrlKey||event.metaKey))sendMessage();});
+      el("dailyBtn").addEventListener("click",()=>runCoach("/daily-coach","Daily Coach"));el("weakBtn").addEventListener("click",()=>runCoach("/weak-point","Weak Point"));el("clearBtn").addEventListener("click",()=>{history=[];renderChat();setStatus("Chat cleared.");});
+      el("newSessionBtn").addEventListener("click",createNewSession);el("saveSessionBtn").addEventListener("click",()=>saveCurrentSession(true));el("loadSessionsBtn").addEventListener("click",loadSessionList);el("loadSessionBtn").addEventListener("click",loadSelectedSession);el("deleteSessionBtn").addEventListener("click",deleteSelectedSession);
+      el("loadDueBtn").addEventListener("click",loadDueCards);el("syncMemoryBtn").addEventListener("click",syncMemoryVocabulary);el("addWordBtn").addEventListener("click",addManualWord);el("exportVocabBtn").addEventListener("click",exportVocabulary);
+      el("againBtn").addEventListener("click",()=>reviewCurrentCard("again"));el("hardBtn").addEventListener("click",()=>reviewCurrentCard("hard"));el("goodBtn").addEventListener("click",()=>reviewCurrentCard("good"));el("easyBtn").addEventListener("click",()=>reviewCurrentCard("easy"));
+      el("patenteLessonBtn").addEventListener("click",patenteLesson);el("patenteQuizBtn").addEventListener("click",patenteQuiz);el("patenteVeroBtn").addEventListener("click",()=>answerPatente("vero"));el("patenteFalsoBtn").addEventListener("click",()=>answerPatente("falso"));el("patenteExplainBtn").addEventListener("click",explainPatenteQuestion);
+      el("reportBtn").addEventListener("click",createReport);el("refreshMemoryBtn").addEventListener("click",refreshMemory);el("resetMemoryBtn").addEventListener("click",resetMemory);el("refreshProgressBtn").addEventListener("click",refreshProgress);
+      el("saveSettingsBtn").addEventListener("click",saveSettings);el("recordBtn").addEventListener("click",toggleRecording);el("sendVoiceBtn").addEventListener("click",transcribeAndSendVoice);el("diagnosticsBtn").addEventListener("click",runDiagnostics);el("ollamaTestBtn").addEventListener("click",testOllama);el("piperTestBtn").addEventListener("click",testPiper);
+
+      el("loadGrammarBtn").addEventListener("click", loadGrammarDue);
+      el("analyzeGrammarBtn").addEventListener("click", analyzeGrammar);
+      el("grammarPracticeBtn").addEventListener("click", grammarPractice);
+      el("addGrammarBtn").addEventListener("click", addGrammarMistake);
+      el("grammarAgainBtn").addEventListener("click",()=>reviewGrammar("again"));
+      el("grammarHardBtn").addEventListener("click",()=>reviewGrammar("hard"));
+      el("grammarGoodBtn").addEventListener("click",()=>reviewGrammar("good"));
+      el("grammarEasyBtn").addEventListener("click",()=>reviewGrammar("easy"));
+
+      el("startExamBtn").addEventListener("click",()=>startExam(30));
+      el("startMiniExamBtn").addEventListener("click",()=>startExam(10));
+      el("cancelExamBtn").addEventListener("click",cancelExamUi);
+      el("examDashboardBtn").addEventListener("click",loadExamDashboard);
+      el("examVeroBtn").addEventListener("click",()=>answerExamQuestion("vero"));
+      el("examFalsoBtn").addEventListener("click",()=>answerExamQuestion("falso"));
+
+      el("importMaterialBtn").addEventListener("click",importMaterial);
+      el("importSummaryBtn").addEventListener("click",importSummary);
+      el("clearImportsBtn").addEventListener("click",clearImports);
+
+      el("analyticsBtn").addEventListener("click",analyticsDashboard);
+      el("analyticsReportBtn").addEventListener("click",analyticsReport);
+      el("packageInfoBtn").addEventListener("click",packageInfo);
+
+      el("dataHealthBtn").addEventListener("click",dataHealth);el("compactDbBtn").addEventListener("click",compactDb);el("createBackupBtn").addEventListener("click",()=>createBackup(false));el("createBackupAudioBtn").addEventListener("click",()=>createBackup(true));el("listBackupsBtn").addEventListener("click",listBackups);el("restoreBackupBtn").addEventListener("click",restoreBackup);el("downloadBackupBtn").addEventListener("click",downloadBackup);el("exportUserBtn").addEventListener("click",exportUser);el("eventsBtn").addEventListener("click",recentEvents);
+      ["temperature","maxTokens","memoryInterval","slowness"].forEach(id=>el(id).addEventListener("input",updateSliderLabels));
+    }
+
+    async function boot(){
+      setupEvents();updateSliderLabels();renderChat();await loadInitialData();loadVersion().catch(()=>{});
+      if(currentSessionId){
+        try{const result=await apiGet(`/sessions/${currentSessionId}`);if(result.ok&&result.data.session){const session=result.data.session;history=session.history||history;el("sessionTitle").value=session.title||"";renderChat();}}
+        catch(err){console.warn("Could not restore session:",err);}
+      }
+      loadPatenteDashboard().catch(()=>{});
+    }
+    boot();
+  </script>
+
+  <script src="/app/pwa.js"></script>
+</body>
+</html>
