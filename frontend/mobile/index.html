@@ -94,6 +94,47 @@
 
     @media(max-width:980px){.grid,.chat-layout{grid-template-columns:1fr}.col-8,.col-6,.col-4,.col-12{grid-column:span 1}.cards,.metric-grid{grid-template-columns:1fr 1fr}.chat-box{height:54vh;min-height:390px}}
     @media(max-width:560px){.app{padding:10px 10px calc(var(--bottom) + env(safe-area-inset-bottom))}.hero{padding:16px;border-radius:24px}.status-pill{display:none}.cards,.metric-grid{grid-template-columns:1fr}.message{max-width:94%}.chat-box{height:52vh;min-height:360px;padding:12px}.button-row button{flex:1 1 auto}.nav-btn{font-size:.68rem}}
+
+    /* UI REDESIGN PHASE 1A - Clean Today Dashboard */
+    .hero-actions{margin-top:16px;display:flex;gap:9px;flex-wrap:wrap}
+    .mode-chip{font-size:.86rem}
+    .today-shell{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:14px}
+    .today-focus{
+      background:
+        radial-gradient(circle at top left,rgba(56,189,248,.22),transparent 38%),
+        linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.055));
+    }
+    .today-eyebrow{color:var(--blue);font-size:.76rem;text-transform:uppercase;letter-spacing:.11em;font-weight:950;margin-bottom:8px}
+    .today-title{font-size:clamp(1.45rem,3vw,2.25rem);font-weight:950;letter-spacing:-.04em;margin:0 0 8px}
+    .today-copy{color:var(--muted);line-height:1.5;margin:0 0 14px}
+    .today-smart-row{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;margin-top:12px}
+    .today-smart-row input{min-height:48px}
+    .today-output{max-height:170px;overflow:auto}
+    .today-snapshot .metric-grid{grid-template-columns:1fr 1fr}
+    .today-action-grid{grid-column:1 / -1;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    .today-action-card{min-height:158px}
+    .today-action-card .task-title{font-size:1.08rem}
+    .today-plan{grid-column:1 / -1}
+    .today-plan-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}
+    .today-plan .output-box{max-height:280px;overflow:auto}
+    .today-advanced{grid-column:1 / -1}
+    .today-advanced summary{cursor:pointer;font-weight:950;color:#dbeafe;list-style:none}
+    .today-advanced summary::-webkit-details-marker{display:none}
+    .today-advanced summary::after{content:" +";color:var(--blue)}
+    .today-advanced[open] summary::after{content:" â€“";color:var(--orange)}
+    .today-advanced-body{margin-top:14px;border-top:1px solid var(--border);padding-top:14px}
+    .quiet-button{background:rgba(255,255,255,.08)}
+    @media(max-width:980px){
+      .today-shell{grid-template-columns:1fr}
+      .today-action-grid{grid-template-columns:1fr 1fr}
+      .today-smart-row{grid-template-columns:1fr}
+    }
+    @media(max-width:560px){
+      .hero-actions{display:none}
+      .today-action-grid{grid-template-columns:1fr}
+      .today-snapshot .metric-grid{grid-template-columns:1fr 1fr}
+      .today-plan .output-box{max-height:220px}
+    }
   </style>
 </head>
 
@@ -105,19 +146,12 @@
       <div class="hero-top">
         <div>
           <h1 id="pageTitle">Ciao Khaled 👋</h1>
-          <p id="pageSubtitle">Product-hardened local AI coach: self-test, onboarding, profiles, portfolio demo, stable backups, and polished launch.</p>
+          <p id="pageSubtitle">Your private local AI coach for Italian, Patente B, speaking practice, and daily progress.</p>
           <div class="hero-actions">
-            <span class="mode-chip">⚡ Fast local AI</span>
-            <span class="mode-chip">🔒 Private on laptop</span>
-            <span class="mode-chip">🗄️ Backup ready</span>
-            <span class="mode-chip">🎯 Daily plan</span>
-            <span class="mode-chip">🧩 Smart Session</span>
-            <span class="mode-chip">📚 Knowledge Brain</span>
-            <span class="mode-chip">🧠 Vector search</span>
-            <span class="mode-chip">🖼️ Image trainer</span>
-            <span class="mode-chip">🎙️ Speaking coach</span>
-            <span class="mode-chip">✅ QA self-test</span>
-            <span class="mode-chip">🚀 portfolio-ready</span>
+            <span class="mode-chip">âš¡ Local AI</span>
+            <span class="mode-chip">ðŸ”’ Private</span>
+            <span class="mode-chip">ðŸš— Patente B</span>
+            <span class="mode-chip">ðŸŽ¯ Daily focus</span>
           </div>
         </div>
         <div id="status" class="status-pill">Starting...</div>
@@ -125,49 +159,127 @@
     </section>
 
     <section id="homeScreen" class="screen active">
-      <div class="grid">
-        <div class="col-12">
-          <div class="cards">
-            <div class="task-card" data-go="chat"><div><div class="icon">💬</div><div class="task-title">Start Italian Lesson</div><div class="small">Conversation, correction, roleplay, and voice in one place.</div></div><button class="primary">Start</button></div>
-            <div class="task-card" data-go="patente"><div><div class="icon">🚗</div><div class="task-title">Practice Patente</div><div class="small">Daily theory, 5-question quiz, or exam simulator.</div></div><button class="green">Practice</button></div>
-            <div class="task-card" data-go="review"><div><div class="icon">🧠</div><div class="task-title">Review Mistakes</div><div class="small"><span id="homeDueText">Load vocabulary and grammar due items.</span></div></div><button class="violet">Review</button></div>
-            <div class="task-card" data-go="settings"><div><div class="icon">⚙️</div><div class="task-title">Settings & Data</div><div class="small">Voice, diagnostics, backups, and developer tools hidden here.</div></div><button class="orange">Manage</button></div>
-          </div>
-        </div>
+      <div class="today-shell">
 
-        <div class="col-12 panel panel-pad">
-          <h2 class="section-title">Today’s Master Plan</h2>
-          <div class="progress-line"><div id="masterProgressFill" class="progress-fill"></div></div>
-          <div id="masterPlanBox" class="output-box" style="margin-top:12px">Loading plan...</div>
-          <div class="button-row" style="margin-top:12px">
-            <button id="refreshMasterBtn" class="primary">Refresh</button>
-            <button id="regenerateMasterBtn" class="orange">Regenerate</button>
-            <button id="resetMasterBtn" class="red">Reset</button>
-          </div>
-        </div>
+        <div class="panel panel-pad today-focus">
+          <div class="today-eyebrow">Today</div>
+          <h2 class="today-title">Start one focused learning session</h2>
+          <p class="today-copy">A simple daily flow: Italian warm-up, one Patente task, mistake review, and a short summary.</p>
 
-
-        <div class="col-12 panel panel-pad">
-          <h2 class="section-title">One-Button Smart Session</h2>
-          <div class="small">A guided mixed session: Italian warm-up, vocabulary, grammar, Patente quiz, local material, and final summary.</div>
-          <div class="button-row" style="margin-top:12px">
-            <input id="smartTopicInput" type="text" placeholder="Optional topic, e.g. driving school, coffee, precedence" />
-            <button id="startSmartSessionBtn" class="primary">Start Today’s Smart Session</button>
+          <div class="today-smart-row">
+            <input id="smartTopicInput" type="text" placeholder="Optional focus, e.g. coffee, precedence, road signs" />
+            <button id="startSmartSessionBtn" class="primary">Start Todayâ€™s Session</button>
             <button id="summarizeSmartSessionBtn" class="green">Finish + Summary</button>
           </div>
-          <div id="smartSessionBox" class="output-box" style="margin-top:12px">No smart session yet.</div>
+
+          <div id="smartSessionBox" class="output-box today-output" style="margin-top:12px">No smart session yet.</div>
         </div>
 
-        <div class="col-12 panel panel-pad">
-          <h2 class="section-title">Dashboard</h2>
+        <div class="panel panel-pad today-snapshot">
+          <h2 class="section-title">Today Snapshot</h2>
           <div id="versionBox" class="small" style="margin-bottom:10px">Loading version...</div>
           <div class="metric-grid">
             <div class="metric"><div class="metric-label">Level</div><div id="levelValue" class="metric-value">...</div></div>
             <div class="metric"><div class="metric-label">Topic</div><div id="topicValue" class="metric-value">...</div></div>
-            <div class="metric"><div class="metric-label">Vocabulary Due</div><div id="dueValue" class="metric-value">...</div></div>
+            <div class="metric"><div class="metric-label">Due Review</div><div id="dueValue" class="metric-value">...</div></div>
             <div class="metric"><div class="metric-label">Database</div><div id="databaseValue" class="metric-value">...</div></div>
           </div>
         </div>
+
+        <div class="today-action-grid">
+          <div class="task-card today-action-card" data-go="chat">
+            <div>
+              <div class="icon">ðŸ’¬</div>
+              <div class="task-title">Italian Tutor</div>
+              <div class="small">Chat, correct mistakes, roleplay, and practice speaking.</div>
+            </div>
+            <button class="primary">Open Tutor</button>
+          </div>
+
+          <div class="task-card today-action-card" data-go="patente">
+            <div>
+              <div class="icon">ðŸš—</div>
+              <div class="task-title">Patente Practice</div>
+              <div class="small">Theory, Vero/Falso, mini exam, road signs, and explanations.</div>
+            </div>
+            <button class="green">Practice</button>
+          </div>
+
+          <div class="task-card today-action-card" data-go="review">
+            <div>
+              <div class="icon">ðŸ§ </div>
+              <div class="task-title">Review Mistakes</div>
+              <div class="small"><span id="homeDueText">Load vocabulary and grammar due items.</span></div>
+            </div>
+            <button class="violet">Review</button>
+          </div>
+
+          <div class="task-card today-action-card" data-go="progress">
+            <div>
+              <div class="icon">ðŸ“ˆ</div>
+              <div class="task-title">Progress</div>
+              <div class="small">Readiness, learning inventory, reports, and charts.</div>
+            </div>
+            <button class="orange">Check Progress</button>
+          </div>
+        </div>
+
+        <div class="panel panel-pad today-plan">
+          <div class="today-plan-header">
+            <div>
+              <h2 class="section-title">Todayâ€™s Master Plan</h2>
+              <div class="small">Keep this short. Finish the visible tasks, then stop or review mistakes.</div>
+            </div>
+            <div class="button-row">
+              <button id="refreshMasterBtn" class="quiet-button">Refresh</button>
+              <button id="regenerateMasterBtn" class="orange">Regenerate</button>
+              <button id="resetMasterBtn" class="red">Reset</button>
+            </div>
+          </div>
+          <div class="progress-line"><div id="masterProgressFill" class="progress-fill"></div></div>
+          <div id="masterPlanBox" class="output-box" style="margin-top:12px">Loading plan...</div>
+        </div>
+
+        <details class="panel panel-pad today-advanced">
+          <summary>Advanced tools and data center</summary>
+          <div class="today-advanced-body">
+            <div class="cards">
+              <div class="task-card" data-go="settings">
+                <div>
+                  <div class="icon">âš™ï¸</div>
+                  <div class="task-title">Settings & Data</div>
+                  <div class="small">Voice, diagnostics, backups, profiles, QA, and Knowledge Brain.</div>
+                </div>
+                <button>Manage</button>
+              </div>
+              <div class="task-card" data-go="settings">
+                <div>
+                  <div class="icon">ðŸ“š</div>
+                  <div class="task-title">Knowledge Brain</div>
+                  <div class="small">Upload notes, build vector index, and answer from local material.</div>
+                </div>
+                <button>Open Settings</button>
+              </div>
+              <div class="task-card" data-go="settings">
+                <div>
+                  <div class="icon">âœ…</div>
+                  <div class="task-title">QA + Portfolio</div>
+                  <div class="small">Run self-tests, create portfolio README, and check errors.</div>
+                </div>
+                <button>Open QA</button>
+              </div>
+              <div class="task-card" data-go="settings">
+                <div>
+                  <div class="icon">ðŸ—„ï¸</div>
+                  <div class="task-title">Backups</div>
+                  <div class="small">Database health, backup, restore, and export user data.</div>
+                </div>
+                <button>Open Data</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
       </div>
     </section>
 

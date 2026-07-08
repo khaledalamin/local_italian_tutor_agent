@@ -1,4 +1,4 @@
-const CACHE_NAME = "local-italian-tutor-v38d";
+const CACHE_NAME = "local-italian-tutor-v39a";
 
 const STATIC_ASSETS = [
   "/app/",
