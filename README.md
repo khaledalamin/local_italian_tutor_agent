@@ -1,54 +1,106 @@
-# ItalianAgents Crew
+# Private Local AI Tutor
 
-Welcome to the ItalianAgents Crew project, powered by [crewAI](https://crewai.com). This template is designed to help you set up a multi-agent AI system with ease, leveraging the powerful and flexible framework provided by crewAI. Our goal is to enable your agents to collaborate effectively on complex tasks, maximizing their collective intelligence and capabilities.
+A privacy-first local AI learning assistant for Italian and Italian Patente B preparation.
 
-## Installation
+It combines a FastAPI backend, mobile PWA frontend, Ollama local models, voice tools, local knowledge search, spaced repetition, exam simulation, analytics, backups, and Windows helper scripts.
 
-Ensure you have Python >=3.10 <3.14 installed on your system. This project uses [UV](https://docs.astral.sh/uv/) for dependency management and package handling, offering a seamless setup and execution experience.
+> Current status: working local prototype / portfolio project. The UI is functional but still planned for a cleaner redesign.
 
-First, if you haven't already, install uv:
+## Highlights
 
-```bash
-pip install uv
+- Local-first AI tutor using Ollama
+- FastAPI backend
+- Mobile-friendly PWA frontend
+- Italian chat tutor
+- Patente B theory coach
+- Smart Sessions
+- Vocabulary review and grammar mistake tracking
+- Local Knowledge Brain for notes/PDF/text
+- Vector search with `nomic-embed-text`
+- Road sign trainer
+- Speaking/pronunciation practice
+- Scenario game mode
+- Charts, weekly reports, and learning journey
+- SQLite health/migration layer
+- Backup, QA self-test, and HTTP smoke tests
+- Windows launch and packaging helper scripts
+
+## Architecture
+
+```text
+Phone / browser PWA
+        ↓ HTTPS + X-App-Token
+FastAPI backend
+        ↓
+Tutor core + local stores
+        ↓
+Ollama + local files + SQLite + optional Piper/Whisper
 ```
 
-Next, navigate to your project directory and install the dependencies:
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
-(Optional) Lock the dependencies and install them by using the CLI command:
-```bash
-crewai install
-```
-### Customizing
+## Quick start on Windows
 
-**Add your `OPENAI_API_KEY` into the `.env` file**
-
-- Modify `src/italian_agents/config/agents.yaml` to define your agents
-- Modify `src/italian_agents/config/tasks.yaml` to define your tasks
-- Modify `src/italian_agents/crew.py` to add your own logic, tools and specific args
-- Modify `src/italian_agents/main.py` to add custom inputs for your agents and tasks
-
-## Running the Project
-
-To kickstart your crew of AI agents and begin task execution, run this from the root folder of your project:
-
-```bash
-$ crewai run
+```powershell
+cd C:\Users\YOUR_USER\agent-workspace\projects\italian_agents
+uv sync
+ollama pull llama3.2
+ollama pull nomic-embed-text
+uv run python -m compileall .\src\italian_agents
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\run_secure_tutor_stable.ps1
 ```
 
-This command initializes the italian_agents Crew, assembling the agents and assigning them tasks as defined in your configuration.
+Open:
 
-This example, unmodified, will run the create a `report.md` file with the output of a research on LLMs in the root folder.
+```text
+https://localhost:8443/app/?v=38d
+```
 
-## Understanding Your Crew
+See [`docs/SETUP_WINDOWS.md`](docs/SETUP_WINDOWS.md).
 
-The italian_agents Crew is composed of multiple AI agents, each with unique roles, goals, and tools. These agents collaborate on a series of tasks, defined in `config/tasks.yaml`, leveraging their collective skills to achieve complex objectives. The `config/agents.yaml` file outlines the capabilities and configurations of each agent in your crew.
+## Security and privacy
 
-## Support
+Do not commit:
 
-For support, questions, or feedback regarding the ItalianAgents Crew or crewAI.
-- Visit our [documentation](https://docs.crewai.com)
-- Reach out to us through our [GitHub repository](https://github.com/joaomdmoura/crewai)
-- [Join our Discord](https://discord.com/invite/X4JWnZnxPb)
-- [Chat with our docs](https://chatg.pt/DWjSBZn)
+- `outputs/`
+- `certs/`
+- `.env`
+- API tokens
+- user sessions
+- local model files
 
-Let's create wonders together with the power and simplicity of crewAI.
+See [`docs/PRIVACY_AND_SECURITY.md`](docs/PRIVACY_AND_SECURITY.md).
+
+## Demo
+
+Suggested demo sequence:
+
+1. Home dashboard
+2. Smart Session
+3. Chat
+4. Knowledge Brain vector answer
+5. Patente mini exam
+6. Road sign trainer
+7. Pronunciation check
+8. Visual charts
+9. QA self-test
+10. Backup/export tools
+
+See [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
+
+## Roadmap
+
+The next major improvement is the UI/UX redesign:
+
+- simplify navigation
+- reduce visual clutter
+- create a modern dashboard
+- split beginner/expert features
+- improve color system
+- make the app feel like a premium learning product
+
+See [`docs/UI_REDESIGN_NOTES.md`](docs/UI_REDESIGN_NOTES.md).
+
+## License
+
+MIT License. See [`LICENSE`](LICENSE).
